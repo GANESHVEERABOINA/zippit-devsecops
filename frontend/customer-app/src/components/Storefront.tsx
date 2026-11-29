@@ -27,6 +27,44 @@ const DEPARTMENT_ICONS: Record<string, typeof ShoppingBasket> = {
 };
 const DEFAULT_IMAGE = '/assets/categories/home-grocery.png';
 
+const CAMPAIGNS = [
+  { slug: 'vegetables', title: 'Fresh from the market', description: 'Colourful vegetables for everyday cooking.', tone: 'fresh', image: '/assets/categories/vegetables.png', action: 'Shop vegetables' },
+  { slug: 'home-grocery', title: 'Stock up your kitchen', description: 'Pantry favourites and daily essentials.', tone: 'pantry', image: '/assets/categories/home-grocery.png', action: 'Shop groceries' },
+  { slug: 'dairy-products', title: 'Start fresh every day', description: 'Milk and dairy for your daily routine.', tone: 'dairy', image: '/assets/categories/dairy-products.png', action: 'Shop dairy' },
+] as const;
+
+function CampaignRail({ categories, onCategory }: { categories: Category[]; onCategory: (slug: string) => void }) {
+  const rail = useRef<HTMLDivElement>(null);
+  // Marketing cards are editorial content, not a second catalog or invented stock.
+  function scroll(direction: number) {
+    const first = rail.current?.firstElementChild;
+    if (first instanceof HTMLElement) rail.current?.scrollBy?.({ left: direction * (first.offsetWidth + 14), behavior: 'auto' });
+  }
+  return (
+    <section className="zp-campaign-section" aria-label="Discover everyday essentials">
+      <div className="zp-campaign-rail" ref={rail}>
+        {CAMPAIGNS.map(campaign => {
+          const category = categories.find(item => item.slug === campaign.slug);
+          return (
+            <article className={'zp-campaign zp-campaign-' + campaign.tone} key={campaign.slug}>
+              <div className="zp-campaign-copy">
+                <h2>{campaign.title}</h2>
+                <p>{campaign.description}</p>
+                <button type="button" disabled={!category} onClick={() => category && onCategory(category.slug)}>{campaign.action}<ArrowRight size={15} aria-hidden="true" /></button>
+              </div>
+              <div className="zp-campaign-image"><ProductImage src={campaign.image} fallback={DEFAULT_IMAGE} name="" /></div>
+            </article>
+          );
+        })}
+      </div>
+      <div className="zp-campaign-controls">
+        <button className="zp-icon-btn" type="button" aria-label="Previous promotion" onClick={() => scroll(-1)}><ChevronLeft size={18} /></button>
+        <button className="zp-icon-btn" type="button" aria-label="Next promotion" onClick={() => scroll(1)}><ChevronRight size={18} /></button>
+      </div>
+    </section>
+  );
+}
+
 function ProductImage({ src, fallback, name }: { src: string; fallback: string; name: string }) {
   return (
     <img
@@ -196,40 +234,21 @@ export function Storefront({
   const activeStore = stores.find((store) => store.id === selectedStore);
   const storesById = new Map(stores.map((store) => [store.id, store]));
   const title = search ? 'Results for “' + search + '”' : activeCategory?.name ?? activeStore?.name ?? 'Shop nearby products';
+  const groupedListings = new Map<string, { name: string; items: ListingItem[] }>();
+  for (const item of listings) {
+    const category = item.product.category;
+    const group = groupedListings.get(category.slug);
+    if (group) group.items.push(item);
+    else groupedListings.set(category.slug, { name: category.name, items: [item] });
+  }
+  const shelves = [...groupedListings.entries()].sort(([left], [right]) =>
+    (categories.find(c => c.slug === left)?.sortOrder ?? 999) - (categories.find(c => c.slug === right)?.sortOrder ?? 999));
   function jumpToCatalog() { catalogRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' }); }
-  return (
-    <div className="zp-storefront">
-      {isHome && (
-        <section className="zp-hero" aria-label="Shop fresh groceries">
-          <div className="zp-hero-copy">
-            <span className="zp-hero-kicker">THE EVERYDAY SHOP</span>
-            <h1>Fresh finds.<br />Local favourites.</h1>
-            <p>Shop groceries and everyday essentials from stores near {area}.</p>
-            <button className="zp-hero-button" type="button" onClick={jumpToCatalog}>Shop now <ArrowRight size={18} aria-hidden="true" /></button>
-          </div>
-          <div className="zp-hero-art" aria-hidden="true">
-            <img src="/assets/categories/vegetables.png" alt="" />
-          </div>
-        </section>
-      )}
-      {isHome && (
-        <section aria-label="Product categories" className="zp-section">
-          <div className="zp-section-heading"><div><h2>Shop by Category</h2></div><button className="zp-text-button" type="button" onClick={jumpToCatalog}>See all <span aria-hidden="true">›</span></button></div>
-          {categoriesLoading && categories.length === 0 ? (
-            <div className="zp-category-grid">{Array.from({ length: 8 }, (_, index) => <Skeleton key={index} className="h-28" />)}</div>
-          ) : categories.length ? (
-            <div className="zp-category-grid">
-              {categories.map((category) => (
-                <button type="button" className="zp-category" key={category.id} onClick={() => onCategory(category.slug)}>
-                  <span className="zp-category-photo"><ProductImage src={CATEGORY_IMAGES[category.slug] || category.imageUrl} fallback={CATEGORY_IMAGES[category.slug] || DEFAULT_IMAGE} name="" /></span>
-                  <span>{category.name}</span>
-                </button>
-              ))}
-            </div>
-          ) : <EmptyState title="Categories are unavailable" description="Please try again when the catalog is available." />}
-        </section>
-      )}
-      <section aria-label="Nearby partner stores" className="zp-section">
+  function renderProduct(item: ListingItem) {
+    return <ProductCard key={item.id} item={item} stock={stock[item.id]} quantity={quantities[item.id] ?? 0} storeOpen={storesById.get(item.storeId)?.isOpen === true} busy={cartBusy} onAdd={onAdd} onQuantity={onQuantity} onCompare={onCompare} />;
+  }
+  const nearbySection = (
+    <section aria-label="Nearby partner stores" className="zp-section">
         <div className="zp-section-heading">
           <div><h2>Stores near {area}</h2><p>Shop from local Zippit partners.</p></div>
           <div className="zp-rail-controls">
@@ -252,21 +271,56 @@ export function Storefront({
           </div>
         ) : <EmptyState icon={<Store size={22} />} title="No partner stores in this area" description="Choose another delivery area to browse available stores." />}
       </section>
+  );
+  return (
+    <div className="zp-storefront">
+      {isHome && <CampaignRail categories={categories} onCategory={onCategory} />}
+      {isHome && (
+        <section aria-label="Product categories" className="zp-section">
+          <div className="zp-section-heading"><div><h2>Shop by Category</h2></div><button className="zp-text-button" type="button" onClick={jumpToCatalog}>Browse products <span aria-hidden="true">›</span></button></div>
+          {categoriesLoading && categories.length === 0 ? (
+            <div className="zp-category-grid">{Array.from({ length: 8 }, (_, index) => <Skeleton key={index} className="h-28" />)}</div>
+          ) : categories.length ? (
+            <div className="zp-category-grid">
+              {[...categories].sort((left, right) => left.sortOrder - right.sortOrder).map((category) => (
+                <button type="button" className="zp-category" key={category.id} onClick={() => onCategory(category.slug)}>
+                  <span className="zp-category-photo"><ProductImage src={CATEGORY_IMAGES[category.slug] || category.imageUrl} fallback={CATEGORY_IMAGES[category.slug] || DEFAULT_IMAGE} name="" /></span>
+                  <span>{category.name}</span>
+                </button>
+              ))}
+            </div>
+          ) : <EmptyState title="Categories are unavailable" description="Please try again when the catalog is available." />}
+        </section>
+      )}
+      {!isHome && nearbySection}
       <section ref={catalogRef} aria-label="Products catalog" className="zp-section zp-catalog">
         <div className="zp-section-heading">
           <div><h2>{title}</h2><p>{catalogLoading || storesLoading ? 'Finding nearby products…' : listings.length + (listings.length === 1 ? ' listing' : ' listings') + (activeCategory && activeStore ? ' · ' + activeStore.name : '')}</p></div>
           {!isHome && <button type="button" className="zp-text-button" onClick={onReset}>Clear filters</button>}
         </div>
-        <div className="zp-filter-rail" aria-label="Filter by category">
+        {!isHome && <div className="zp-filter-rail" aria-label="Filter by category">
           <button type="button" aria-pressed={!selectedCategory} onClick={() => onCategory('')}>All categories</button>
           {categories.map((category) => <button type="button" key={category.id} aria-pressed={selectedCategory === category.slug} onClick={() => onCategory(selectedCategory === category.slug ? '' : category.slug)}>{category.name}</button>)}
-        </div>
+        </div>}
         {catalogLoading || storesLoading ? <div className="zp-product-grid">{Array.from({ length: 8 }, (_, index) => <Skeleton key={index} className="h-64" />)}</div> : listings.length ? (
-          <div className="zp-product-grid">
-            {listings.map((item) => <ProductCard key={item.id} item={item} stock={stock[item.id]} quantity={quantities[item.id] ?? 0} storeOpen={storesById.get(item.storeId)?.isOpen === true} busy={cartBusy} onAdd={onAdd} onQuantity={onQuantity} onCompare={onCompare} />)}
-          </div>
+          isHome ? (
+            <div className="zp-shelves">
+              {shelves.map(([slug, group]) => (
+                <section key={slug} className="zp-shelf" aria-label={group.name + ' products'}>
+                  <div className="zp-section-heading">
+                    <h3>{group.name}</h3>
+                    <button type="button" className="zp-text-button" onClick={() => onCategory(slug)}>See all <span aria-hidden="true">›</span></button>
+                  </div>
+                  <div className="zp-product-rail" tabIndex={0} aria-label={'Browse ' + group.name}>
+                    {group.items.map(renderProduct)}
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : <div className="zp-product-grid">{listings.map(renderProduct)}</div>
         ) : <EmptyState icon={<Search size={22} />} title="No matching items found" description="Try a different category, store or search term." action={<button type="button" className="zp-text-button" onClick={onReset}>Reset filters</button>} />}
       </section>
+      {isHome && nearbySection}
     </div>
   );
 }

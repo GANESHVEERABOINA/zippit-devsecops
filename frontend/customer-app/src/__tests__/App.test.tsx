@@ -147,6 +147,18 @@ describe('Zippit Customer App UI, Optimistic Basket, Discounts & Security', () =
     });
   });
 
+  it('shows editorial campaigns, API categories and category-specific product shelves', async () => {
+    setupMockFetch();
+    render(<App />);
+    const dairy = await screen.findByRole('button', { name: 'Shop dairy' });
+    await waitFor(() => expect(dairy).toBeEnabled());
+    expect(screen.getByRole('button', { name: 'Shop groceries' })).toBeDisabled();
+    expect(await screen.findByRole('region', { name: 'Dairy Products products' })).toBeInTheDocument();
+    fireEvent.click(dairy);
+    await waitFor(() => expect(screen.getByRole('navigation', { name: 'Shop departments' }).querySelector('button[aria-pressed="true"]')).toHaveTextContent('Dairy Products'));
+    expect(screen.queryByRole('region', { name: 'Discover everyday essentials' })).not.toBeInTheDocument();
+  });
+
   it('performs optimistic stepper increment and rolls back cleanly on API error', async () => {
     setupMockFetch({ loggedIn: true, failPatch: true });
     render(<App />);
