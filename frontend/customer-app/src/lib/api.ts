@@ -84,7 +84,15 @@ async function rawRequest<T>(path: string, init: RequestInit = {}, retryOn401 = 
   }
 
   const text = await res.text();
-  const data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  let data: Record<string, unknown> = {};
+  if (text) {
+    try {
+      data = JSON.parse(text) as Record<string, unknown>;
+      if (!data || typeof data !== 'object') throw new Error('Invalid response');
+    } catch {
+      throw new ApiError(res.status, 'INVALID_API_RESPONSE', 'The API gateway returned an invalid response. Check gateway availability and API routing, then retry.');
+    }
+  }
   if (!res.ok) {
     const errObj = (data.error as { code?: string; message?: string; details?: unknown } | undefined) ?? {};
     throw new ApiError(res.status, errObj.code ?? 'API_ERROR', errObj.message ?? `Request failed (${res.status})`, errObj.details);

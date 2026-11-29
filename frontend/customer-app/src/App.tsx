@@ -417,6 +417,9 @@ function CustomerMarketplace() {
   return (
     <div className="min-h-screen bg-zp-bg text-zp-text">
       <StorefrontHeader
+        categories={categories}
+        selectedCategory={selectedCategorySlug}
+        onCategory={(slug) => { setSelectedCategorySlug(slug); setSearchInput(''); setDebouncedSearch(''); setSelectedStoreId(''); setActiveView('shop'); window.scrollTo({ top: 0, behavior: 'auto' }); }}
         zones={HYDERABAD_ZONES}
         zoneIdx={zoneIdx}
         onZoneChange={(index) => {

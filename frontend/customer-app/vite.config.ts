@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 3000,
+    strictPort: true,
     proxy: {
       '/api/v1': {
         target: process.env.VITE_DEV_GATEWAY_URL || 'http://localhost:8080',

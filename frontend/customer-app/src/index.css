@@ -249,3 +249,58 @@ button:disabled { cursor: not-allowed; }
   .zp-rail-controls .zp-icon-btn { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+
+/* Compact retail navigation and customer authentication. */
+.zp-departments { display:flex; align-items:stretch; gap:24px; overflow-x:auto; scrollbar-width:thin; max-width:1440px; margin:auto; padding:0 28px; border-top:1px solid var(--zippit-border); }
+.zp-departments button { display:flex; align-items:center; flex-shrink:0; gap:7px; min-height:49px; padding:0 3px; border-bottom:3px solid transparent; color:var(--zippit-text-secondary); font-size:14px; font-weight:650; white-space:nowrap; }
+.zp-departments button[aria-pressed="true"] { color:var(--zippit-primary); border-bottom-color:var(--zippit-primary); }
+.zp-departments button:hover { color:var(--zippit-primary); }
+.zp-hero { background:var(--zippit-tint); color:var(--zippit-text); min-height:230px; border-radius:16px; grid-template-columns:1.25fr .75fr; }
+.zp-hero-copy { padding:25px 0 25px 40px; }
+.zp-hero-kicker { color:var(--zippit-primary-deep); font-size:11px; }
+.zp-hero h1 { color:var(--zippit-primary-deep); font-size:clamp(34px,4vw,52px); line-height:1.04; }
+.zp-hero p { color:var(--zippit-text-secondary); font-size:15px; }
+.zp-hero-button { color:white; background:var(--zippit-primary); }
+.zp-hero-button:hover { background:var(--zippit-primary-hover); }
+.zp-hero-art { min-height:230px; display:grid; place-items:center; padding:20px 35px; overflow:hidden; }
+.zp-hero-art img { position:static; width:100%; max-width:340px; height:190px; aspect-ratio:auto; border:0; border-radius:12px; padding:0; background:transparent; object-fit:contain; }
+.zp-page { padding-top:16px; }
+.zp-storefront { gap:24px; }
+.zp-category-photo { background:var(--zippit-bg); padding:4px; }
+.zp-category-grid { grid-template-columns:repeat(12,minmax(0,1fr)); }
+.zp-category { font-size:13px; }
+.zp-auth-modal { overflow:hidden; }
+.zp-auth-modal > div:last-child { padding:0; max-height:80dvh; }
+.zp-auth-layout { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
+.zp-auth-brand { display:flex; flex-direction:column; justify-content:center; gap:12px; padding:30px; background:var(--zippit-tint); color:var(--zippit-primary-deep); }
+.zp-auth-wordmark { font-size:36px; font-style:italic; font-weight:900; letter-spacing:-.07em; color:var(--zippit-primary); }
+.zp-auth-brand h2 { font-size:32px; font-weight:850; line-height:1.08; letter-spacing:-.04em; }
+.zp-auth-brand p { font-size:13px; line-height:1.5; color:var(--zippit-text-secondary); }
+.zp-auth-brand img { width:100%; max-height:190px; object-fit:contain; border-radius:10px; margin-top:8px; }
+.zp-auth-form { padding:27px 25px; display:flex; flex-direction:column; gap:15px; min-width:0; }
+.zp-auth-form h2 { font-size:24px; line-height:1.2; font-weight:800; letter-spacing:-.025em; }
+.zp-auth-form > p { font-size:13px; color:var(--zippit-text-secondary); }
+.zp-auth-form input { min-height:44px; }
+.zp-auth-terms { text-align:center; line-height:1.6; }
+.zp-auth-terms button { color:var(--zippit-primary); font-weight:650; text-decoration:underline; }
+@media(max-width:1230px) { .zp-category-grid { grid-template-columns:repeat(8,minmax(0,1fr)); } }
+@media(max-width:1024px) { .zp-departments { padding-inline:22px; gap:18px; } .zp-category-grid { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+@media(max-width:720px) {
+  .zp-departments { padding-inline:14px; gap:16px; }
+  .zp-departments button { min-height:41px; font-size:12px; }
+  .zp-hero { grid-template-columns:1.2fr .8fr; min-height:175px; }
+  .zp-hero-copy { padding:18px 0 18px 16px; }
+  .zp-hero h1 { font-size:clamp(25px,5vw,34px); }
+  .zp-hero p { font-size:12px; }
+  .zp-hero-art { min-height:175px; padding:8px; }
+  .zp-hero-art img { height:140px; border-radius:8px; }
+  .zp-category-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .zp-category { font-size:11px; }
+  .zp-auth-layout { grid-template-columns:1fr; }
+  .zp-auth-brand { padding:17px; gap:5px; }
+  .zp-auth-brand h2 { font-size:22px; }
+  .zp-auth-brand h2 br,.zp-auth-brand img,.zp-auth-brand p { display:none; }
+  .zp-auth-wordmark { font-size:27px; }
+  .zp-auth-form { padding:20px; gap:12px; }
+}

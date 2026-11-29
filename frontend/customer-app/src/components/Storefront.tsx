@@ -1,5 +1,5 @@
 import { useRef, type RefObject } from 'react';
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronLeft, ChevronRight, MapPin, Minus, Package, Plus, Search, ShoppingBag, Store, User, Zap } from 'lucide-react';
+import { Apple, Milk, ShoppingBasket, CookingPot, CakeSlice, CupSoda, Fish, Baby, Flower2, Sandwich, ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronLeft, ChevronRight, MapPin, Minus, Package, Plus, Search, ShoppingBag, Store, User, Zap } from 'lucide-react';
 import type { AuthUser, Category, ListingItem, NearbyStore, StockAvailability } from '../lib/api';
 import { formatInr, getInitials, safeText } from '../lib/format';
 import type { StreamConnectionState } from '../lib/sse';
@@ -18,6 +18,12 @@ const CATEGORY_IMAGES: Record<string, string> = {
   'fish-and-meat': '/assets/categories/fish-and-meat.png',
   'women-and-baby-care': '/assets/categories/women-baby-care.png',
   'cakes-and-sweets': '/assets/categories/cakes-sweets.png',
+};
+const DEPARTMENT_ICONS: Record<string, typeof ShoppingBasket> = {
+  'home-grocery': ShoppingBasket, vegetables: Apple, 'fresh-fruits': Apple, 'dairy-products': Milk,
+  'pooja-items': Flower2, biryani: CookingPot, 'snacks-and-fast-food': Sandwich,
+  'soft-drinks': CupSoda, tiffins: CookingPot, 'fish-and-meat': Fish,
+  'women-and-baby-care': Baby, 'cakes-and-sweets': CakeSlice,
 };
 const DEFAULT_IMAGE = '/assets/categories/home-grocery.png';
 
@@ -40,6 +46,9 @@ function ProductImage({ src, fallback, name }: { src: string; fallback: string; 
 }
 
 interface HeaderProps {
+  categories: Category[];
+  selectedCategory: string;
+  onCategory: (slug: string) => void;
   zones: readonly { area: string }[];
   zoneIdx: number;
   onZoneChange: (index: number) => void;
@@ -61,7 +70,7 @@ interface HeaderProps {
 }
 
 export function StorefrontHeader({
-  zones, zoneIdx, onZoneChange, user, streamState, lastSyncedAt, unreadCount,
+  categories, selectedCategory, onCategory, zones, zoneIdx, onZoneChange, user, streamState, lastSyncedAt, unreadCount,
   cartCount, cartSubtotalPaise, search, searchRef, onSearch, showBack,
   onHome, onAccount, onNotifications, onOrders, onCart,
 }: HeaderProps) {
@@ -101,6 +110,10 @@ export function StorefrontHeader({
           </button>
         </div>
       </div>
+      <nav className="zp-departments" aria-label="Shop departments">
+        <button type="button" aria-pressed={!selectedCategory} onClick={() => onCategory('')}><ShoppingBag size={19} aria-hidden="true" /> All</button>
+        {categories.map(category => { const Icon = DEPARTMENT_ICONS[category.slug] ?? ShoppingBasket; return <button key={category.id} type="button" aria-pressed={selectedCategory === category.slug} onClick={() => onCategory(category.slug)}><Icon size={19} aria-hidden="true" />{category.name}</button>; })}
+      </nav>
       {user && <div className="zp-sync"><ConnectionIndicator state={streamState} lastSyncedAt={lastSyncedAt} /></div>}
     </header>
   );
@@ -187,25 +200,21 @@ export function Storefront({
   return (
     <div className="zp-storefront">
       {isHome && (
-        <section className="zp-hero" aria-label="Shop with Zippit">
+        <section className="zp-hero" aria-label="Shop fresh groceries">
           <div className="zp-hero-copy">
-            <span className="zp-hero-kicker"><MapPin size={15} aria-hidden="true" /> LOCAL STORES. EVERYDAY ESSENTIALS.</span>
-            <h1>Your neighbourhood,<br />delivered.</h1>
-            <p>Groceries, fresh produce and your favourite meals from stores near {area}.</p>
-            <button className="zp-hero-button" type="button" onClick={jumpToCatalog}>Start shopping <ArrowRight size={18} aria-hidden="true" /></button>
+            <span className="zp-hero-kicker">THE EVERYDAY SHOP</span>
+            <h1>Fresh finds.<br />Local favourites.</h1>
+            <p>Shop groceries and everyday essentials from stores near {area}.</p>
+            <button className="zp-hero-button" type="button" onClick={jumpToCatalog}>Shop now <ArrowRight size={18} aria-hidden="true" /></button>
           </div>
           <div className="zp-hero-art" aria-hidden="true">
-            <span className="zp-hero-disc" />
-            <img className="zp-hero-produce" src="/assets/categories/vegetables.png" alt="" />
-            <img className="zp-hero-dairy" src="/assets/categories/dairy-products.png" alt="" />
-            <img className="zp-hero-grocery" src="/assets/categories/home-grocery.png" alt="" />
-            <span className="zp-hero-badge"><Zap size={21} fill="currentColor" strokeWidth={1.5} /> zippit</span>
+            <img src="/assets/categories/vegetables.png" alt="" />
           </div>
         </section>
       )}
       {isHome && (
         <section aria-label="Product categories" className="zp-section">
-          <div className="zp-section-heading"><div><h2>Browse Categories</h2><p>Everything you need for every day.</p></div></div>
+          <div className="zp-section-heading"><div><h2>Shop by Category</h2></div><button className="zp-text-button" type="button" onClick={jumpToCatalog}>See all <span aria-hidden="true">›</span></button></div>
           {categoriesLoading && categories.length === 0 ? (
             <div className="zp-category-grid">{Array.from({ length: 8 }, (_, index) => <Skeleton key={index} className="h-28" />)}</div>
           ) : categories.length ? (

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bell, FileText, HelpCircle, Info, LogOut, MapPin, Package, Shield, User as UserIcon } from 'lucide-react';
 import { api, type AuthUser, type CustomerAddress } from '../lib/api';
-import { Button, Drawer, Input, Select } from './ui';
+import { Button, Drawer, Input, Modal, Select } from './ui';
 
 interface Props {
   open: boolean;
@@ -35,9 +35,15 @@ export function AccountMenuDrawer({
   const [newLabel, setNewLabel] = useState('Home');
   const [newArea, setNewArea] = useState('Ameerpet');
   const [newLine, setNewLine] = useState('');
+  const [addressPhone, setAddressPhone] = useState('');
+
+  useEffect(() => {
+    if (!open) { setPassword(''); setError(null); }
+  }, [open]);
 
   async function handleLoginSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -53,6 +59,7 @@ export function AccountMenuDrawer({
 
   async function handleRegisterSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -87,11 +94,11 @@ export function AccountMenuDrawer({
       await api.createAddress({
         label: newLabel,
         recipientName: user.fullName,
-        phone: '+919849012345',
+        phone: addressPhone.trim(),
         addressLine1: newLine,
         areaName: newArea,
         city: 'Hyderabad',
-        pincode: '500016',
+        pincode: newArea === 'SR Nagar' ? '500038' : newArea === 'Punjagutta' ? '500082' : '500016',
         latitude: coords.lat,
         longitude: coords.lng,
         isDefault: addresses.length === 0,
@@ -106,24 +113,19 @@ export function AccountMenuDrawer({
     }
   }
 
-  return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      side="left"
-      size="sm"
-      title={user ? user.fullName : 'Welcome to ZIPPIT'}
-      subtitle={user ? user.email : 'Hyderabad Hyperlocal Delivery'}
-    >
-      <div className="space-y-4">
-        {error && (
-          <div role="alert" className="rounded-xl border border-zp-error-border bg-zp-error-bg px-3 py-2 text-xs font-medium text-zp-error-text">
-            {error}
-          </div>
-        )}
-
-        {!user ? (
-          <div className="rounded-xl border border-zp-border bg-white p-4 space-y-4">
+  if (!user) return (
+    <Modal open={open} onClose={onClose} title="Welcome to Zippit" size="wide" className="zp-auth-modal">
+      <div className="zp-auth-layout">
+        <div className="zp-auth-brand">
+          <strong className="zp-auth-wordmark">zippit</strong>
+          <h2>Everything at<br />your doorstep.</h2>
+          <p>Discover everyday essentials from your neighbourhood stores.</p>
+          <img src="/assets/categories/home-grocery.png" alt="" />
+        </div>
+        <div className="zp-auth-form">
+          <h2>{authTab === 'login' ? 'Welcome back' : 'Create your Zippit account'}</h2>
+          <p>{authTab === 'login' ? 'Sign in to shop and track your orders.' : 'Start shopping from local partner stores.'}</p>
+          {error && <div role="alert" className="rounded-lg border border-zp-error-border bg-zp-error-bg p-3 text-sm text-zp-error-text">{error}</div>}
             <div className="flex rounded-lg border border-zp-border bg-zp-bg p-1">
               <button
                 type="button"
@@ -151,6 +153,7 @@ export function AccountMenuDrawer({
                   id="cust-email"
                   label="Email"
                   type="email"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -160,6 +163,7 @@ export function AccountMenuDrawer({
                   id="cust-pw"
                   label="Password"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -167,33 +171,42 @@ export function AccountMenuDrawer({
                 <Button type="submit" loading={busy} className="w-full">
                   {busy ? 'Signing In...' : 'Sign In'}
                 </Button>
-                {import.meta.env.DEV && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => {
-                      setEmail('customer01@zippit.local');
-                      setPassword('ZippitDemo@2026!');
-                    }}
-                  >
-                    Fill Demo Customer (Dev Only)
-                  </Button>
-                )}
+
               </form>
             ) : (
               <form onSubmit={handleRegisterSubmit} className="space-y-3">
                 <Input id="reg-name" label="Full Name" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
                 <Input id="reg-email" label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
                 <Input id="reg-phone" label="Phone (optional)" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+919849012345" />
-                <Input id="reg-pw" label="Password (8+ chars)" type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input id="reg-pw" label="Password (8+ chars)" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
                 <Button type="submit" loading={busy} className="w-full">
                   Register Account
                 </Button>
               </form>
             )}
+
+          <p className="zp-auth-terms">By continuing, you agree to our <button type="button" onClick={() => { onSelectSection('terms'); onClose(); }}>Terms &amp; Privacy Policy</button>.</p>
+        </div>
+      </div>
+    </Modal>
+  );
+
+  return (
+    <Drawer
+      open={open}
+      onClose={onClose}
+      side="left"
+      size="sm"
+      title={user ? user.fullName : 'Welcome to ZIPPIT'}
+      subtitle={user ? user.email : 'Hyderabad Hyperlocal Delivery'}
+    >
+      <div className="space-y-4">
+        {error && (
+          <div role="alert" className="rounded-xl border border-zp-error-border bg-zp-error-bg px-3 py-2 text-xs font-medium text-zp-error-text">
+            {error}
           </div>
-        ) : (
+        )}
+
           <div className="space-y-4">
             <div className="flex items-center gap-3 rounded-xl border border-zp-border bg-white p-3.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zp-tint text-zp-primary-deep">
@@ -236,6 +249,7 @@ export function AccountMenuDrawer({
                   <option value="Punjagutta">Punjagutta</option>
                 </Select>
                 <Input label="Label" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="Home / Office" required />
+                <Input label="Contact phone" type="tel" autoComplete="tel" value={addressPhone} onChange={(e) => setAddressPhone(e.target.value)} required />
                 <Input label="Address Line" value={newLine} onChange={(e) => setNewLine(e.target.value)} placeholder="Flat, Street, Landmark" required />
                 <Button type="submit" size="sm" loading={busy} className="w-full">
                   Save Address
@@ -253,7 +267,6 @@ export function AccountMenuDrawer({
               Log Out
             </Button>
           </div>
-        )}
 
         <div className="rounded-xl border border-zp-border bg-white p-3 space-y-1 text-xs">
           <button
@@ -272,7 +285,7 @@ export function AccountMenuDrawer({
           </button>
           <div className="flex items-center gap-2 px-2 py-1.5 text-zp-text-secondary">
             <Shield className="h-3.5 w-3.5 text-zp-success-text" />
-            <span>Zero-Trust In-Memory Session</span>
+            <span>Account and privacy</span>
           </div>
         </div>
       </div>

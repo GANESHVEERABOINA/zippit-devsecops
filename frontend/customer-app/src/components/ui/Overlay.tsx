@@ -62,7 +62,8 @@ export interface ModalProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'wide';
+  className?: string;
   children: ReactNode;
 }
 
@@ -70,9 +71,10 @@ const MODAL_SIZE: Record<NonNullable<ModalProps['size']>, string> = {
   sm: 'max-w-sm',
   md: 'max-w-lg',
   lg: 'max-w-2xl',
+  wide: 'max-w-3xl',
 };
 
-export function Modal({ open, onClose, title, subtitle, size = 'md', children }: ModalProps) {
+export function Modal({ open, onClose, title, subtitle, size = 'md', className = '', children }: ModalProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
   useFocusTrapAndEscape(open, panelRef, onClose);
@@ -92,7 +94,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children }:
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full ${MODAL_SIZE[size]} rounded-2xl border border-zp-border bg-white shadow-xl focus:outline-none`}
+        className={`w-full ${MODAL_SIZE[size]} rounded-2xl border border-zp-border bg-white shadow-xl focus:outline-none ${className}`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-zp-border px-5 py-4">
           <div className="min-w-0">
