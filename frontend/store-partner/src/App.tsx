@@ -14,6 +14,10 @@ import {
   SlidersHorizontal,
   Store,
   XCircle,
+  Zap,
+  ArrowRight,
+  Wallet,
+  AlertCircle,
 } from 'lucide-react';
 import {
   getStoreApiBase,
@@ -130,7 +134,7 @@ function MerchantDashboard() {
   const [newStoreAddr, setNewStoreAddr] = useState('');
   const [newOpenTime, setNewOpenTime] = useState('07:00');
   const [newCloseTime, setNewCloseTime] = useState('22:00');
-  const [newRadiusKm, setNewRadiusKm] = useState('5');
+  const [newRadiusKm, setNewRadiusKm] = useState('3');
 
   const loadOrdersPage = useCallback(
     async (storeId: string) => {
@@ -271,40 +275,48 @@ function MerchantDashboard() {
 
   const settlementColumns: Array<ColumnDef<SettlementRecord>> = useMemo(
     () => [
-      { key: 'order', header: 'Order ID', render: (s) => <span className="font-mono font-semibold text-[#0F172A]">{s.orderId.slice(0, 8).toUpperCase()}</span> },
+      { key: 'store', header: 'Store', render: (s) => stores.find((store) => store.id === s.storeId)?.name ?? s.storeId.slice(0, 8) },
+      { key: 'order', header: 'Order ID', render: (s) => <span className="font-mono font-semibold text-zp-text">{s.orderId.slice(0, 8).toUpperCase()}</span> },
       { key: 'gross', header: 'Gross Subtotal', render: (s) => formatInr(s.grossSubtotalPaise) },
       {
         key: 'commission',
         header: 'Platform Commission',
-        render: (s) => <span className="font-medium text-[#991B1B]">-{formatInr(s.commissionPaise)}</span>,
+        render: (s) => <span className="font-medium text-zp-error-text">-{formatInr(s.commissionPaise)}</span>,
       },
       {
         key: 'net',
         header: 'Net Settlement',
-        render: (s) => <span className="font-bold text-[#166534]">{formatInr(s.netSettlementPaise)}</span>,
+        render: (s) => <span className="font-bold text-zp-success-text">{formatInr(s.netSettlementPaise)}</span>,
       },
       { key: 'settledAt', header: 'Settled At', render: (s) => formatDateTime(s.settledAt) },
       { key: 'status', header: 'Status', render: (s) => <StatusBadge status={s.status} /> },
     ],
-    [],
+    [stores],
   );
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-4">
-        <Card className="w-full max-w-sm space-y-5" padding="lg">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5B5BD6] text-white shadow-xs">
-              <Store className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-extrabold text-[#0F172A]">ZIPPIT Store Partner</h1>
-              <p className="text-xs text-[#475569]">Merchant Inventory & Order Console</p>
+      <div className="sp-login">
+        <section className="sp-login-brand" aria-label="Zippit merchant introduction">
+          <div className="sp-brand"><span className="sp-mark"><Zap size={24} fill="currentColor" aria-hidden="true" /></span><span className="sp-wordmark">zippit</span><small>Store partners</small></div>
+          <div className="sp-login-copy">
+            <p className="sp-kicker">YOUR STORE. YOUR OPERATIONS.</p>
+            <h2>Local business.<br />Connected commerce.</h2>
+            <p>Manage incoming orders, physical stock and settlement records from one workspace.</p>
+            <div className="sp-login-steps" aria-hidden="true">
+              <div><span><Boxes size={27} /></span><strong>Manage stock</strong></div><ArrowRight size={21} />
+              <div><span><ClipboardCheck size={27} /></span><strong>Fulfill orders</strong></div><ArrowRight size={21} />
+              <div><span><Wallet size={27} /></span><strong>Track payouts</strong></div>
             </div>
           </div>
+          <p className="sp-login-foot">Everything at your doorstep.</p>
+        </section>
+        <div className="sp-login-panel">
+          <Card className="sp-login-card space-y-5" padding="lg">
+            <div className="sp-login-title"><p className="sp-eyebrow">MERCHANT ACCESS</p><h1>ZIPPIT Store Partner</h1><p>Sign in with your store owner account.</p></div>
 
           {error && (
-            <div role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-xs font-medium text-[#991B1B]">
+            <div role="alert" className="rounded-xl border border-zp-error-border bg-zp-error-bg px-3 py-2 text-xs font-medium text-zp-error-text">
               {error}
             </div>
           )}
@@ -314,6 +326,7 @@ function MerchantDashboard() {
               id="st-email"
               label="Store Owner Email"
               type="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -323,28 +336,18 @@ function MerchantDashboard() {
               id="st-pw"
               label="Password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <Button type="submit" loading={authBusy} className="w-full">
+            <Button type="submit" size="lg" loading={authBusy} className="w-full">
               Sign In to Store Console
             </Button>
-            {import.meta.env.DEV && (
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-full"
-                onClick={() => {
-                  setEmail('owner.freshmart@zippit.local');
-                  setPassword('ZippitDemo@2026!');
-                }}
-              >
-                Fill Demo FreshMart Owner (Dev Only)
-              </Button>
-            )}
+            <p className="sp-note">Partner stores require administrator approval. All settlements in this demonstration are simulated.</p>
           </form>
-        </Card>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -352,17 +355,46 @@ function MerchantDashboard() {
   const totalOrderBadgeCount = statusCounts.all ?? ordersTotal;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      {/* Unified SaaS Header with Dynamic Store Initials & Switcher */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <div className="sp-app">
+      <header className="sp-header">
+        <div className="sp-header-inner">
+          <div className="sp-brand"><span className="sp-mark"><Zap size={23} fill="currentColor" aria-hidden="true" /></span><span className="sp-wordmark">zippit</span><small>Store partner</small></div>
+          <div className="sp-header-account"><ConnectionIndicator state={streamState} lastSyncedAt={lastSyncedAt} /><span>{user.fullName}</span>
+            <IconButton label="Sign out" size="lg" onClick={async () => {
+              await storeApi.logout();
+              setUser(null);
+              setStores([]);
+              setActiveStoreId('');
+              setOrders([]);
+              setOrdersTotal(0);
+              setStatusCounts({});
+              setListings([]);
+              setInventory([]);
+              setAdjustments([]);
+              setSettlements([]);
+              setTotalNetPaise(0);
+              setDetailOrder(null);
+              setRejectOrderTarget(null);
+              setAdjustTarget(null);
+              setHistoryOpen(false);
+              setRegisterModalOpen(false);
+              setCloseStoreConfirm(false);
+              setError(null);
+              setTab('orders');
+            }}><LogOut size={18} aria-hidden="true" /></IconButton>
+          </div>
+        </div>
+      </header>
+      <main className="sp-main">
+        <div className="sp-page-title"><div><p className="sp-eyebrow">MERCHANT WORKSPACE</p><h1>Store operations</h1><p>Manage your store, fulfill orders and keep inventory accurate.</p></div><span className="sp-demo">Demo marketplace</span></div>
+        <div className="sp-store-bar">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5B5BD6] text-sm font-extrabold text-white shadow-xs">
+            <span className="sp-store-avatar">
               {getInitials(activeStore?.name ?? user.fullName, 'ZM')}
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-sm font-bold text-[#0F172A]">
+                <p className="sp-store-name">
                   {activeStore ? activeStore.name : 'Store Onboarding'}
                 </p>
                 {activeStore && <StatusBadge status={activeStore.approvalStatus} />}
@@ -371,17 +403,17 @@ function MerchantDashboard() {
                 )}
               </div>
               {activeStore ? (
-                <p className="mt-0.5 truncate text-xs text-[#475569]">
+                <p className="mt-0.5 truncate text-xs text-zp-text-secondary">
                   {safeText(activeStore.area)} • {safeText(activeStore.openingTime)}–{safeText(activeStore.closingTime)} •{' '}
                   {(activeStore.serviceRadiusMeters / 1000).toFixed(1)} km radius
                 </p>
               ) : (
-                <p className="mt-0.5 truncate text-xs text-[#475569]">{user.email}</p>
+                <p className="mt-0.5 truncate text-xs text-zp-text-secondary">{user.email}</p>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="sp-store-actions">
             {stores.length > 1 && (
               <Select
                 aria-label="Select store location"
@@ -390,7 +422,16 @@ function MerchantDashboard() {
                   const id = e.target.value;
                   setActiveStoreId(id);
                   setOrderPage(1);
-                  void loadPortalData(id);
+                  setOrders([]);
+                  setOrdersTotal(0);
+                  setStatusCounts({});
+                  setListings([]);
+                  setInventory([]);
+                  setAdjustments([]);
+                  setHistoryOpen(false);
+                  setDetailOrder(null);
+                  setRejectOrderTarget(null);
+                  setAdjustTarget(null);
                 }}
               >
                 {stores.map((s) => (
@@ -401,10 +442,8 @@ function MerchantDashboard() {
               </Select>
             )}
 
-            <ConnectionIndicator state={streamState} lastSyncedAt={lastSyncedAt} />
-
             {activeStore && (
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5">
+              <div className="rounded-lg border border-zp-border bg-zp-bg px-3 py-1.5">
                 <ToggleSwitch
                   checked={activeStore.isOpen}
                   loading={togglingStore}
@@ -439,26 +478,24 @@ function MerchantDashboard() {
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </IconButton>
 
-            <IconButton
-              label="Sign out"
-              variant="danger"
-              size="md"
-              onClick={async () => {
-                await storeApi.logout();
-                setUser(null);
-              }}
-            >
-              <LogOut className="h-4 w-4" />
-            </IconButton>
           </div>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-5">
         {error && <ErrorState message={error} onRetry={() => void loadPortalData(activeStoreId)} />}
+        {activeStore && (
+          <section className="sp-summary" aria-label="Store operational summary">
+            <div className="sp-stat"><span className="sp-stat-icon"><ClipboardCheck size={19} aria-hidden="true" /></span><div><p>Awaiting stock confirmation</p><strong>{statusCounts.PENDING_STORE_CONFIRMATION ?? '—'}</strong><small>Selected store</small></div></div>
+            <div className="sp-stat"><span className="sp-stat-icon"><Boxes size={19} aria-hidden="true" /></span><div><p>Product listings</p><strong>{loading ? '—' : listings.length}</strong><small>Selected store</small></div></div>
+            <div className="sp-stat"><span className="sp-stat-icon sp-stat-warning"><AlertCircle size={19} aria-hidden="true" /></span><div><p>Low or out of stock</p><strong>{loading ? '—' : inventory.filter((row) => row.availableQty <= row.lowStockThreshold).length}</strong><small>Recorded inventory rows</small></div></div>
+            <div className="sp-stat sp-stat-money"><span className="sp-stat-icon"><Wallet size={19} aria-hidden="true" /></span><div><p>Recorded net settlement</p><strong>{loading ? '—' : formatInr(totalNetPaise)}</strong><small>All your stores · simulated</small></div></div>
+          </section>
+        )}
+        <div className="sp-workspace">
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <aside className="sp-sidebar" aria-label="Merchant navigation">
+          <p className="sp-eyebrow sp-nav-caption">WORKSPACE</p>
           <Tabs
+            className="sp-tabs"
             ariaLabel="Merchant console sections"
             value={tab}
             onChange={(next) => setTab(next)}
@@ -466,14 +503,13 @@ function MerchantDashboard() {
               { id: 'orders', label: 'Order Fulfillment', count: totalOrderBadgeCount, icon: <ClipboardCheck className="h-3.5 w-3.5" /> },
               {
                 id: 'inventory',
-                label: 'Physical Inventory & Offline Sales',
+                label: 'Inventory & Offline Sales',
                 count: listings.length,
                 icon: <Boxes className="h-3.5 w-3.5" />,
               },
               {
                 id: 'settlements',
                 label: 'Settlements',
-                count: formatInr(totalNetPaise),
                 icon: <IndianRupee className="h-3.5 w-3.5" />,
               },
             ]}
@@ -493,14 +529,16 @@ function MerchantDashboard() {
               Adjustment History
             </Button>
           )}
-        </div>
+        </aside>
+        <div className="sp-content">
 
-        {/* Tab 1: High-Volume Multi-Column Order Fulfillment */}
+        {/* Order fulfillment */}
         {tab === 'orders' && (
           <section aria-label="Order fulfillment queue" className="space-y-4">
+            <div className="sp-section-title"><div><h2>Order fulfillment</h2><p>Confirm physical stock, prepare orders and hand off packed items.</p></div><span className="sp-section-count">{ordersTotal} matching</span></div>
             <Card padding="sm" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex-1 min-w-[220px]">
+                <div className="flex-1 min-w-[min(220px,100%)]">
                   <SearchInput
                     aria-label="Search store orders"
                     placeholder="Search order #, neighborhood, or item..."
@@ -541,10 +579,11 @@ function MerchantDashboard() {
                         setOrderStatusFilter(pill.id);
                         setOrderPage(1);
                       }}
-                      className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                      aria-pressed={active}
+                      className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
                         active
-                          ? 'border-[#5B5BD6] bg-[#5B5BD6] text-white'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A]'
+                          ? 'border-zp-primary bg-zp-primary text-white'
+                          : 'border-zp-border bg-zp-bg text-zp-text-secondary hover:text-zp-text'
                       }`}
                     >
                       {pill.label}
@@ -558,43 +597,42 @@ function MerchantDashboard() {
             {orders.length === 0 ? (
               <EmptyState
                 icon={<ClipboardCheck className="h-5 w-5" />}
-                title="No matching orders"
-                description="Orders placed for your selected store appear here automatically in real time."
+                title={loading ? "Loading orders…" : "No matching orders"}
+                description={loading ? "Retrieving the latest store orders." : "Orders placed for your selected store appear here when available."}
               />
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="sp-order-grid">
                   {orders.map((ord) => {
                     const summaryItems = ord.items.slice(0, 2);
                     const remainingItems = Math.max(0, ord.items.length - 2);
                     return (
-                      <Card key={ord.id} padding="md" className="flex flex-col justify-between space-y-3">
+                      <Card key={ord.id} padding="md" className={'sp-order-card flex flex-col justify-between space-y-3' + (ord.status === 'PENDING_STORE_CONFIRMATION' ? ' sp-order-pending' : '')}>
                         <div className="space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="text-sm font-bold text-[#0F172A]">#{ord.orderNumber}</p>
-                              <p className="flex items-center gap-1 text-xs text-[#475569]">
+                              <p className="sp-order-number">#{ord.orderNumber}</p>
+                              <p className="flex items-center gap-1 text-xs text-zp-text-secondary">
                                 <Clock className="h-3 w-3" /> {formatDateTime(ord.createdAt)}
                               </p>
                             </div>
                             <StatusBadge status={ord.status} />
                           </div>
 
-                          <div className="rounded-lg bg-[#F8FAFC] p-2.5 text-xs space-y-1">
-                            <p className="flex items-center gap-1 font-medium text-[#0F172A]">
-                              <MapPin className="h-3.5 w-3.5 text-[#5B5BD6]" /> {ord.deliveryArea}
+                          <div className="sp-order-items space-y-2">
+                            <p className="flex items-center gap-1 font-medium text-zp-text">
+                              <MapPin className="h-3.5 w-3.5 text-zp-primary" /> {ord.deliveryArea}
                             </p>
-                            <p className="text-[#475569]">
-                              {summaryItems.map((i) => `${i.quantity}× ${i.productName}`).join(', ')}
-                              {remainingItems > 0 ? ` + ${remainingItems} more` : ''}
-                            </p>
+                            <p className="text-zp-text-secondary">Items to fulfill</p>
+                            <ul className="sp-item-list">{summaryItems.map((i) => <li key={i.id}><span>{i.productName}</span><strong>×{i.quantity}</strong></li>)}</ul>
+                            {remainingItems > 0 && <p className="text-zp-text-secondary">+ {remainingItems} more</p>}
                           </div>
                         </div>
 
-                        <div className="space-y-2.5 border-t border-[#E2E8F0] pt-3">
+                        <div className="space-y-2.5 border-t border-zp-border pt-3">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#475569]">Store Subtotal</span>
-                            <span className="text-sm font-bold text-[#0F172A]">{formatInr(ord.subtotalPaise)}</span>
+                            <span className="text-zp-text-secondary">Store Subtotal</span>
+                            <span className="text-sm font-bold text-zp-text">{formatInr(ord.subtotalPaise)}</span>
                           </div>
 
                           <div className="flex flex-wrap gap-2">
@@ -680,6 +718,7 @@ function MerchantDashboard() {
         {/* Tab 2: Physical Inventory & Offline Sales */}
         {tab === 'inventory' && (
           <section aria-label="Physical inventory" className="space-y-4">
+            <div className="sp-section-title"><div><h2>Inventory & offline sales</h2><p>Keep shelf stock, reserved units and selling prices in sync.</p></div><span className="sp-section-count">{filteredListings.length} listings</span></div>
             <Card padding="sm">
               <SearchInput
                 aria-label="Filter inventory SKUs"
@@ -700,8 +739,8 @@ function MerchantDashboard() {
                   header: 'Product SKU',
                   render: (lst) => (
                     <div>
-                      <p className="font-bold text-[#0F172A]">{lst.product.name}</p>
-                      <p className="text-[11px] text-[#475569]">
+                      <p className="font-bold text-zp-text">{lst.product.name}</p>
+                      <p className="text-[11px] text-zp-text-secondary">
                         {lst.product.sku} • {lst.product.unitLabel}
                       </p>
                     </div>
@@ -710,30 +749,31 @@ function MerchantDashboard() {
                 {
                   key: 'price',
                   header: 'Selling Price',
-                  render: (lst) => <span className="font-bold text-[#0F172A]">{formatInr(lst.pricePaise)}</span>,
+                  render: (lst) => <span className="font-bold text-zp-text">{formatInr(lst.pricePaise)}</span>,
                 },
                 {
                   key: 'onHand',
                   header: 'On Hand',
-                  render: (lst) => invByListing.get(lst.id)?.onHandQty ?? 0,
+                  render: (lst) => invByListing.get(lst.id)?.onHandQty ?? "—",
                 },
                 {
                   key: 'reserved',
                   header: 'Reserved',
-                  render: (lst) => <span className="font-semibold text-[#92400E]">{invByListing.get(lst.id)?.reservedQty ?? 0}</span>,
+                  render: (lst) => <span className="font-semibold text-zp-warning-text">{invByListing.get(lst.id)?.reservedQty ?? "—"}</span>,
                 },
                 {
                   key: 'available',
                   header: 'Status & Available',
                   render: (lst) => {
                     const inv = invByListing.get(lst.id);
-                    const avail = inv?.availableQty ?? 0;
+                    if (!inv) return <span className="text-sm text-zp-text-secondary">Not recorded</span>;
+                    const avail = inv.availableQty;
                     const status =
                       inv?.availabilityStatus ??
                       (avail <= 0 ? 'OUT_OF_STOCK' : avail <= (inv?.lowStockThreshold ?? 5) ? 'LOW_STOCK' : 'IN_STOCK');
                     return (
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-[#0F172A]">{avail}</span>
+                        <span className="font-bold text-zp-text">{avail}</span>
                         <StatusBadge status={status} />
                       </div>
                     );
@@ -781,7 +821,7 @@ function MerchantDashboard() {
                         leftIcon={<SlidersHorizontal className="h-3 w-3" />}
                         onClick={() => {
                           setAdjustTarget(lst);
-                          setAdjustPriceRs(String(Math.round(lst.pricePaise / 100)));
+                          setAdjustPriceRs((lst.pricePaise / 100).toFixed(2));
                           setAdjustType('PHYSICAL_RECONCILIATION');
                           setAdjustDelta('0');
                           setAdjustReason('Physical audit adjustment');
@@ -800,20 +840,21 @@ function MerchantDashboard() {
         {/* Tab 3: Settlements */}
         {tab === 'settlements' && (
           <section aria-label="Settlements ledger" className="space-y-4">
+            <div className="sp-section-title"><div><h2>Settlements</h2><p>Owner-wide financial records across your stores. All amounts are simulated.</p></div></div>
             <div className="grid gap-3 sm:grid-cols-3">
               <Card>
-                <p className="text-xs font-semibold text-[#475569]">Completed Settlements</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#0F172A]">{settlements.length}</p>
+                <p className="text-xs font-semibold text-zp-text-secondary">Settlement Records</p>
+                <p className="mt-1 text-2xl font-extrabold text-zp-text">{settlements.length}</p>
               </Card>
               <Card>
-                <p className="text-xs font-semibold text-[#475569]">Total Commission Deducted</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#991B1B]">
+                <p className="text-xs font-semibold text-zp-text-secondary">Total Commission Deducted</p>
+                <p className="mt-1 text-2xl font-extrabold text-zp-error-text">
                   {formatInr(settlements.reduce((s, x) => s + x.commissionPaise, 0))}
                 </p>
               </Card>
               <Card>
-                <p className="text-xs font-semibold text-[#475569]">Net Store Payout</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#166534]">{formatInr(totalNetPaise)}</p>
+                <p className="text-xs font-semibold text-zp-text-secondary">Net Owner Payout (demo)</p>
+                <p className="mt-1 text-2xl font-extrabold text-zp-success-text">{formatInr(totalNetPaise)}</p>
               </Card>
             </div>
 
@@ -832,7 +873,10 @@ function MerchantDashboard() {
             />
           </section>
         )}
+        </div>
+        </div>
       </main>
+      <footer className="sp-footer"><span><strong>Zippit</strong> · Store partner workspace</span><span>Hyderabad · Simulated settlements</span></footer>
 
       {/* Confirm before closing store */}
       <ConfirmationDialog
@@ -892,30 +936,30 @@ function MerchantDashboard() {
         {detailOrder && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#475569]">Order Status</span>
+              <span className="text-xs font-semibold text-zp-text-secondary">Order Status</span>
               <StatusBadge status={detailOrder.status} />
             </div>
 
             <Card padding="sm" className="space-y-2 text-xs">
-              <p className="font-bold text-[#0F172A]">Delivery Destination</p>
-              <p className="text-[#475569]">
-                {safeText(detailOrder.deliveryLabel, 'Delivery')}: {safeText(detailOrder.deliveryAddressLine ?? detailOrder.deliveryArea)}
+              <p className="font-bold text-zp-text">Delivery Destination</p>
+              <p className="text-zp-text-secondary">
+                {safeText(detailOrder.deliveryArea)}
               </p>
             </Card>
 
             <Card padding="sm" className="space-y-2">
-              <p className="text-xs font-bold text-[#0F172A]">Items Breakdown</p>
-              <div className="divide-y divide-[#E2E8F0] text-xs">
+              <p className="text-xs font-bold text-zp-text">Items Breakdown</p>
+              <div className="divide-y divide-zp-border text-xs">
                 {detailOrder.items.map((it) => (
                   <div key={it.id} className="flex justify-between py-2">
                     <span>
-                      <strong>{it.quantity}×</strong> {it.productName} <span className="text-[#475569]">({it.unitLabel})</span>
+                      <strong>{it.quantity}×</strong> {it.productName} <span className="text-zp-text-secondary">({it.unitLabel})</span>
                     </span>
-                    <span className="font-semibold text-[#0F172A]">{formatInr(it.lineTotalPaise)}</span>
+                    <span className="font-semibold text-zp-text">{formatInr(it.lineTotalPaise)}</span>
                   </div>
                 ))}
               </div>
-              <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm font-bold text-[#0F172A]">
+              <div className="flex justify-between border-t border-zp-border pt-2 text-sm font-bold text-zp-text">
                 <span>Subtotal</span>
                 <span>{formatInr(detailOrder.subtotalPaise)}</span>
               </div>
@@ -923,15 +967,15 @@ function MerchantDashboard() {
 
             {detailOrder.history && detailOrder.history.length > 0 && (
               <Card padding="sm" className="space-y-2">
-                <p className="text-xs font-bold text-[#0F172A]">State Timeline</p>
+                <p className="text-xs font-bold text-zp-text">State Timeline</p>
                 <div className="space-y-2">
                   {detailOrder.history.map((h) => (
-                    <div key={h.id} className="flex items-start justify-between gap-2 text-xs border-b border-[#E2E8F0] pb-1.5 last:border-0">
+                    <div key={h.id} className="flex items-start justify-between gap-2 text-xs border-b border-zp-border pb-1.5 last:border-0">
                       <div>
                         <StatusBadge status={h.toStatus} showIcon={false} />
-                        {h.note && <p className="mt-1 text-[11px] text-[#475569]">{h.note}</p>}
+                        {h.note && <p className="mt-1 text-[11px] text-zp-text-secondary">{h.note}</p>}
                       </div>
-                      <span className="text-[10px] text-[#475569]">{formatDateTime(h.createdAt)}</span>
+                      <span className="text-[10px] text-zp-text-secondary">{formatDateTime(h.createdAt)}</span>
                     </div>
                   ))}
                 </div>
@@ -974,6 +1018,8 @@ function MerchantDashboard() {
               label="Selling Price (INR ₹)"
               type="number"
               min={1}
+              step={0.01}
+              required
               value={adjustPriceRs}
               onChange={(e) => setAdjustPriceRs(e.target.value)}
             />
@@ -990,6 +1036,8 @@ function MerchantDashboard() {
             <Input
               label="Quantity Delta (0 = price change only)"
               type="number"
+              step={1}
+              required
               value={adjustDelta}
               onChange={(e) => setAdjustDelta(e.target.value)}
             />
@@ -1017,12 +1065,12 @@ function MerchantDashboard() {
               <Card key={a.id} padding="sm" className="text-xs space-y-1">
                 <div className="flex items-center justify-between">
                   <StatusBadge status={a.adjustmentType} showIcon={false} />
-                  <span className={`font-bold ${a.quantityDelta >= 0 ? 'text-[#166534]' : 'text-[#991B1B]'}`}>
+                  <span className={`font-bold ${a.quantityDelta >= 0 ? 'text-zp-success-text' : 'text-zp-error-text'}`}>
                     {a.quantityDelta >= 0 ? `+${a.quantityDelta}` : a.quantityDelta} units (On hand: {a.onHandAfter})
                   </span>
                 </div>
-                <p className="text-[#0F172A]">{a.reason}</p>
-                <p className="text-[11px] text-[#475569]">{formatDateTime(a.createdAt)}</p>
+                <p className="text-zp-text">{a.reason}</p>
+                <p className="text-[11px] text-zp-text-secondary">{formatDateTime(a.createdAt)}</p>
               </Card>
             ))}
           </div>
@@ -1034,7 +1082,7 @@ function MerchantDashboard() {
         open={registerModalOpen}
         onClose={() => setRegisterModalOpen(false)}
         title="Register New Partner Store"
-        subtitle="Submit a Hyderabad branch for platform administrator approval"
+        subtitle="Submit a demonstration Hyderabad branch for administrator approval"
       >
         <form
           onSubmit={async (e) => {
@@ -1080,8 +1128,8 @@ function MerchantDashboard() {
           </div>
           <Input label="Shop Street Address" value={newStoreAddr} onChange={(e) => setNewStoreAddr(e.target.value)} minLength={5} required />
           <div className="grid grid-cols-3 gap-2">
-            <Input label="Opens" value={newOpenTime} onChange={(e) => setNewOpenTime(e.target.value)} pattern="\d{2}:\d{2}" required />
-            <Input label="Closes" value={newCloseTime} onChange={(e) => setNewCloseTime(e.target.value)} pattern="\d{2}:\d{2}" required />
+            <Input label="Opens" type="time" value={newOpenTime} onChange={(e) => setNewOpenTime(e.target.value)} pattern="\d{2}:\d{2}" required />
+            <Input label="Closes" type="time" value={newCloseTime} onChange={(e) => setNewCloseTime(e.target.value)} pattern="\d{2}:\d{2}" required />
             <Input label="Radius (km)" type="number" min={1} max={25} value={newRadiusKm} onChange={(e) => setNewRadiusKm(e.target.value)} required />
           </div>
           <div className="flex justify-end gap-2 pt-2">

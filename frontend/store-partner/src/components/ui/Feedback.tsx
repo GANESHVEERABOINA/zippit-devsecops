@@ -7,15 +7,15 @@ import { Button } from './Button';
 export function LoadingSpinner({ label = 'Loading...', size = 'md' }: { label?: string; size?: 'sm' | 'md' | 'lg' }) {
   const iconCls = size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-7 w-7' : 'h-5 w-5';
   return (
-    <div className="inline-flex items-center gap-2 text-xs font-medium text-[#475569]" role="status" aria-live="polite">
-      <Loader2 className={`${iconCls} animate-spin text-[#5B5BD6]`} aria-hidden="true" />
+    <div className="inline-flex items-center gap-2 text-xs font-medium text-zp-text-secondary" role="status" aria-live="polite">
+      <Loader2 className={`${iconCls} animate-spin text-zp-primary`} aria-hidden="true" />
       <span>{label}</span>
     </div>
   );
 }
 
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-lg bg-[#E2E8F0]/75 ${className}`} />;
+  return <div aria-hidden="true" className={`animate-pulse rounded-lg bg-zp-border/75 ${className}`} />;
 }
 
 export function EmptyState({
@@ -30,10 +30,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-[#E2E8F0] bg-white px-6 py-10 text-center">
-      {icon && <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#F1F5F9] text-[#475569]">{icon}</div>}
-      <p className="text-sm font-bold text-[#0F172A]">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-xs text-[#475569]">{description}</p>}
+    <div className="flex flex-col items-center justify-center rounded-xl border border-zp-border bg-white px-6 py-10 text-center">
+      {icon && <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-zp-neutral text-zp-text-secondary">{icon}</div>}
+      <p className="text-sm font-bold text-zp-text">{title}</p>
+      {description && <p className="mt-1 max-w-sm text-xs text-zp-text-secondary">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -51,7 +51,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEE2E2]/70 px-4 py-3 text-sm text-[#991B1B]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zp-error-border bg-zp-error-bg/70 px-4 py-3 text-sm text-zp-error-text"
     >
       <div className="flex items-start gap-2.5">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -75,7 +75,7 @@ export function Tooltip({ content, children }: { content: string; children: Reac
       {children}
       <span
         role="tooltip"
-        className="pointer-events-none invisible absolute bottom-full left-1/2 z-40 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#0F172A] px-2 py-1 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+        className="pointer-events-none invisible absolute bottom-full left-1/2 z-40 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-zp-text px-2 py-1 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
       >
         {content}
       </span>
@@ -91,10 +91,10 @@ export function ConnectionIndicator({
   lastSyncedAt?: Date | null;
 }) {
   const styles: Record<StreamConnectionState, { bg: string; dot: string; label: string; offline?: boolean }> = {
-    connected: { bg: 'bg-[#DCFCE7] text-[#166534]', dot: 'bg-[#166534]', label: 'Live • Synced' },
-    connecting: { bg: 'bg-[#E0E7FF] text-[#3730A3]', dot: 'bg-[#3730A3]', label: 'Connecting' },
-    reconnecting: { bg: 'bg-[#FEF3C7] text-[#92400E]', dot: 'bg-[#92400E]', label: 'Reconnecting' },
-    offline: { bg: 'bg-[#FEE2E2] text-[#991B1B]', dot: 'bg-[#991B1B]', label: 'Offline', offline: true },
+    connected: { bg: 'bg-zp-success-bg text-zp-success-text', dot: 'bg-zp-success-text', label: 'Live • Synced' },
+    connecting: { bg: 'bg-zp-tint text-zp-primary-deep', dot: 'bg-zp-primary-deep', label: 'Connecting' },
+    reconnecting: { bg: 'bg-zp-warning-bg text-zp-warning-text', dot: 'bg-zp-warning-text', label: 'Reconnecting' },
+    offline: { bg: 'bg-zp-error-bg text-zp-error-text', dot: 'bg-zp-error-text', label: 'Offline', offline: true },
   };
   const cfg = styles[state];
   const lastText = lastSyncedAt ? `Last synced ${formatTime(lastSyncedAt)}` : 'Real-time updates';

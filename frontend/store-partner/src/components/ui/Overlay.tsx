@@ -81,7 +81,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children }:
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zp-text/45 p-4 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -92,20 +92,20 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children }:
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full ${MODAL_SIZE[size]} rounded-2xl border border-[#E2E8F0] bg-white shadow-xl focus:outline-none`}
+        className={`w-full ${MODAL_SIZE[size]} rounded-2xl border border-zp-border bg-white shadow-xl focus:outline-none`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-zp-border px-5 py-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-bold text-[#0F172A]">
+            <h2 id={titleId} className="text-base font-bold text-zp-text">
               {title}
             </h2>
-            {subtitle && <p className="mt-0.5 text-xs text-[#475569]">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-zp-text-secondary">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            className="rounded-lg p-1.5 text-zp-text-secondary hover:bg-zp-neutral hover:text-zp-text"
           >
             <X className="h-4 w-4" />
           </button>
@@ -142,7 +142,7 @@ export function ConfirmationDialog({
   return (
     <Modal open={open} onClose={loading ? () => {} : onClose} title={title} size="sm">
       <div className="space-y-4">
-        <div className="text-sm text-[#475569]">{description}</div>
+        <div className="text-sm text-zp-text-secondary">{description}</div>
         <div className="flex justify-end gap-2">
           <Button variant="outline" size="sm" onClick={onClose} disabled={loading}>
             {cancelLabel}
@@ -187,7 +187,7 @@ export function Drawer({ open, onClose, title, subtitle, side = 'right', size = 
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex ${side === 'left' ? 'justify-start' : 'justify-end'} bg-[#0F172A]/45 backdrop-blur-[2px]`}
+      className={`fixed inset-0 z-50 flex ${side === 'left' ? 'justify-start' : 'justify-end'} bg-zp-text/45 backdrop-blur-[2px]`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -198,26 +198,26 @@ export function Drawer({ open, onClose, title, subtitle, side = 'right', size = 
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`flex h-full w-full ${DRAWER_WIDTH[size]} flex-col bg-[#F8FAFC] shadow-2xl focus:outline-none`}
+        className={`flex h-full w-full ${DRAWER_WIDTH[size]} flex-col bg-zp-bg shadow-2xl focus:outline-none`}
       >
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-white px-5 py-4">
+        <div className="flex items-center justify-between border-b border-zp-border bg-white px-5 py-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="truncate text-base font-bold text-[#0F172A]">
+            <h2 id={titleId} className="truncate text-base font-bold text-zp-text">
               {title}
             </h2>
-            {subtitle && <p className="truncate text-xs text-[#475569]">{subtitle}</p>}
+            {subtitle && <p className="truncate text-xs text-zp-text-secondary">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={`Close ${title}`}
-            className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            className="rounded-lg p-1.5 text-zp-text-secondary hover:bg-zp-neutral hover:text-zp-text"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4 sm:p-5">{children}</div>
-        {footer && <div className="border-t border-[#E2E8F0] bg-white p-4">{footer}</div>}
+        {footer && <div className="border-t border-zp-border bg-white p-4">{footer}</div>}
       </div>
     </div>
   );

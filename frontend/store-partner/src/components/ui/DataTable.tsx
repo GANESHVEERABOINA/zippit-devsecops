@@ -18,10 +18,10 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
   const to = Math.min(total, page * pageSize);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] bg-white px-4 py-3 text-xs text-[#475569]">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zp-border bg-white px-4 py-3 text-xs text-zp-text-secondary">
       <span>
-        Showing <strong className="text-[#0F172A]">{from}</strong>–<strong className="text-[#0F172A]">{to}</strong> of{' '}
-        <strong className="text-[#0F172A]">{total}</strong>
+        Showing <strong className="text-zp-text">{from}</strong>–<strong className="text-zp-text">{to}</strong> of{' '}
+        <strong className="text-zp-text">{total}</strong>
       </span>
       <div className="flex items-center gap-1.5">
         <Button
@@ -33,7 +33,7 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
         >
           Previous
         </Button>
-        <span className="px-2 font-medium text-[#0F172A]">
+        <span className="px-2 font-medium text-zp-text">
           Page {page} of {totalPages}
         </span>
         <Button
@@ -77,10 +77,10 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
+    <div className="overflow-hidden rounded-xl border border-zp-border bg-white">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-xs">
-          <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#475569]">
+          <thead className="border-b border-zp-border bg-zp-bg font-semibold text-zp-text-secondary">
             <tr>
               {columns.map((col) => (
                 <th
@@ -93,11 +93,11 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E2E8F0]">
+          <tbody className="divide-y divide-zp-border">
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="hover:bg-[#F8FAFC]/80">
+              <tr key={rowKey(row)} className="hover:bg-zp-bg/80">
                 {columns.map((col) => (
-                  <td key={col.key} className={`px-4 py-3 text-[#0F172A] ${col.align === 'right' ? 'text-right' : 'text-left'}`}>
+                  <td key={col.key} className={`px-4 py-3 text-zp-text ${col.align === 'right' ? 'text-right' : 'text-left'}`}>
                     {col.render(row)}
                   </td>
                 ))}

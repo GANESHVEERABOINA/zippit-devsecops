@@ -10,12 +10,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary: 'bg-[#5B5BD6] text-white hover:bg-[#4F46C5] border border-transparent shadow-xs',
-  secondary: 'bg-[#E0E7FF] text-[#3730A3] hover:bg-[#C7D2FE] border border-transparent',
-  outline: 'bg-white text-[#0F172A] border border-[#E2E8F0] hover:bg-[#F8FAFC] hover:border-[#CBD5E1]',
-  danger: 'bg-[#FEE2E2] text-[#991B1B] border border-[#FECACA] hover:bg-[#FECACA]',
-  ghost: 'bg-transparent text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] border border-transparent',
-  success: 'bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0] hover:bg-[#BBF7D0]',
+  primary: 'bg-zp-primary text-white hover:bg-zp-primary-hover border border-transparent shadow-xs',
+  secondary: 'bg-zp-tint text-zp-primary-deep hover:bg-zp-brand-border border border-transparent',
+  outline: 'bg-white text-zp-text border border-zp-border hover:bg-zp-bg hover:border-zp-border-strong',
+  danger: 'bg-zp-error-bg text-zp-error-text border border-zp-error-border hover:bg-zp-error-border',
+  ghost: 'bg-transparent text-zp-text-secondary hover:bg-zp-neutral hover:text-zp-text border border-transparent',
+  success: 'bg-zp-success-bg text-zp-success-text border border-zp-success-border hover:bg-zp-success-border',
 };
 
 const SIZE_CLASSES: Record<NonNullable<ButtonProps['size']>, string> = {
@@ -43,7 +43,7 @@ export function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#5B5BD6] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-zp-primary focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" /> : leftIcon}
@@ -60,9 +60,9 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const ICON_VARIANT: Record<NonNullable<IconButtonProps['variant']>, string> = {
-  default: 'bg-white border border-[#E2E8F0] text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]',
-  subtle: 'bg-transparent text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]',
-  danger: 'bg-transparent text-[#991B1B] hover:bg-[#FEE2E2]',
+  default: 'bg-white border border-zp-border text-zp-text-secondary hover:bg-zp-bg hover:text-zp-text',
+  subtle: 'bg-transparent text-zp-text-secondary hover:bg-zp-neutral hover:text-zp-text',
+  danger: 'bg-transparent text-zp-error-text hover:bg-zp-error-bg',
   inverse: 'bg-white/15 text-white hover:bg-white/25 border border-white/20',
 };
 
