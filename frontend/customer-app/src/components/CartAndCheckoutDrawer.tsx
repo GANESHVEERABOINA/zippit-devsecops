@@ -153,7 +153,7 @@ export function CartAndCheckoutDrawer({
   const drawerFooter =
     step !== 'placed' && cart.items.length > 0 ? (
       <div className="space-y-3">
-        <div className="flex items-center justify-between text-sm font-bold text-[#0F172A]">
+        <div className="flex items-center justify-between text-sm font-bold text-zp-text">
           <span>Estimated Total</span>
           <span>{formatInr(grandTotal)}</span>
         </div>
@@ -194,7 +194,7 @@ export function CartAndCheckoutDrawer({
     >
       <div className="space-y-4">
         {errorMsg && (
-          <div role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-2.5 text-xs font-medium text-[#991B1B]">
+          <div role="alert" className="rounded-xl border border-zp-error-border bg-zp-error-bg px-3.5 py-2.5 text-xs font-medium text-zp-error-text">
             {errorMsg}
           </div>
         )}
@@ -210,10 +210,10 @@ export function CartAndCheckoutDrawer({
             ) : (
               <div className="space-y-3">
                 {/* Store-grouped header & Free-delivery progress bar from backend policy */}
-                <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#0F172A]">
+                <div className="rounded-xl border border-zp-border bg-white p-3.5 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-zp-text">
                     <span className="flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-[#5B5BD6]" aria-hidden="true" />
+                      <Sparkles className="h-3.5 w-3.5 text-zp-primary" aria-hidden="true" />
                       {threshold > 0
                         ? freeDeliveryUnlocked
                           ? 'Free delivery unlocked for this order'
@@ -221,7 +221,7 @@ export function CartAndCheckoutDrawer({
                         : `Standard Hyderabad delivery fee: ${formatInr(feePolicy.deliveryChargePaise)}`}
                     </span>
                     {threshold > 0 && (
-                      <span className="text-[11px] font-bold text-[#5B5BD6]">{thresholdProgressPct}%</span>
+                      <span className="text-[11px] font-bold text-zp-primary">{thresholdProgressPct}%</span>
                     )}
                   </div>
                   {threshold > 0 && (
@@ -231,11 +231,11 @@ export function CartAndCheckoutDrawer({
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-label="Free delivery threshold progress"
-                      className="h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]"
+                      className="h-2 w-full overflow-hidden rounded-full bg-zp-neutral"
                     >
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
-                          freeDeliveryUnlocked ? 'bg-[#166534]' : 'bg-[#5B5BD6]'
+                          freeDeliveryUnlocked ? 'bg-zp-success-text' : 'bg-zp-primary'
                         }`}
                         style={{ width: `${thresholdProgressPct}%` }}
                       />
@@ -244,9 +244,9 @@ export function CartAndCheckoutDrawer({
                 </div>
 
                 {/* Store Group Card */}
-                <div className="rounded-xl border border-[#E2E8F0] bg-white divide-y divide-[#E2E8F0]">
+                <div className="rounded-xl border border-zp-border bg-white divide-y divide-zp-border">
                   <div className="flex items-center justify-between px-3.5 py-2.5">
-                    <span className="text-xs font-bold text-[#0F172A]">{storeName}</span>
+                    <span className="text-xs font-bold text-zp-text">{storeName}</span>
                     <StatusBadge status="ACTIVE" label={`${cart.items.reduce((s, i) => s + i.quantity, 0)} items`} showIcon={false} tone="in_progress" />
                   </div>
                   {cart.items.map((item) => {
@@ -262,35 +262,35 @@ export function CartAndCheckoutDrawer({
                           onError={(e) => {
                             e.currentTarget.src = '/assets/categories/home-grocery.png';
                           }}
-                          className="h-14 w-14 shrink-0 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] object-contain p-1"
+                          className="h-14 w-14 shrink-0 rounded-lg border border-zp-border bg-zp-bg object-contain p-1"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[#0F172A]">{listing.product.name}</p>
-                          <p className="text-xs text-[#475569]">{listing.product.unitLabel}</p>
-                          <p className="mt-0.5 text-sm font-bold text-[#0F172A]">
+                          <p className="truncate text-sm font-semibold text-zp-text">{listing.product.name}</p>
+                          <p className="text-xs text-zp-text-secondary">{listing.product.unitLabel}</p>
+                          <p className="mt-0.5 text-sm font-bold text-zp-text">
                             {formatInr(listing.pricePaise * item.quantity)}
                           </p>
                         </div>
-                        <div className="flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-1 py-0.5">
+                        <div className="flex items-center gap-1 rounded-lg border border-zp-border bg-zp-bg px-1 py-0.5">
                           <button
                             type="button"
                             aria-label={item.quantity <= 1 ? `Remove ${listing.product.name}` : `Decrease ${listing.product.name}`}
                             onClick={() => void onUpdateQty(item.listingId, item.quantity - 1)}
-                            className="rounded p-1.5 text-[#0F172A] hover:bg-white"
+                            className="rounded p-1.5 text-zp-text hover:bg-white"
                           >
                             {item.quantity <= 1 ? (
-                              <Trash2 className="h-3.5 w-3.5 text-[#991B1B]" />
+                              <Trash2 className="h-3.5 w-3.5 text-zp-error-text" />
                             ) : (
                               <Minus className="h-3.5 w-3.5" />
                             )}
                           </button>
-                          <span className="min-w-5 text-center text-xs font-bold text-[#0F172A]">{item.quantity}</span>
+                          <span className="min-w-5 text-center text-xs font-bold text-zp-text">{item.quantity}</span>
                           <button
                             type="button"
                             disabled={atLimit}
                             aria-label={`Increase ${listing.product.name}`}
                             onClick={() => void onUpdateQty(item.listingId, item.quantity + 1)}
-                            className="rounded p-1.5 text-[#5B5BD6] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded p-1.5 text-zp-primary hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
@@ -304,7 +304,7 @@ export function CartAndCheckoutDrawer({
                   <button
                     type="button"
                     onClick={() => void onClearCart()}
-                    className="text-xs font-semibold text-[#991B1B] hover:underline"
+                    className="text-xs font-semibold text-zp-error-text hover:underline"
                   >
                     Clear basket
                   </button>
@@ -316,9 +316,9 @@ export function CartAndCheckoutDrawer({
 
         {step === 'checkout' && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                <MapPin className="h-4 w-4 text-[#5B5BD6]" aria-hidden="true" />
+            <div className="rounded-xl border border-zp-border bg-white p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zp-text-secondary">
+                <MapPin className="h-4 w-4 text-zp-primary" aria-hidden="true" />
                 <span>Deliver To</span>
               </div>
               {addresses.length > 0 ? (
@@ -334,15 +334,15 @@ export function CartAndCheckoutDrawer({
                   ))}
                 </Select>
               ) : (
-                <p className="text-sm text-[#0F172A]">
+                <p className="text-sm text-zp-text">
                   <strong className="font-semibold">{selectedArea.area}:</strong> {selectedArea.addressLine}
                 </p>
               )}
             </div>
 
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                <Wallet className="h-4 w-4 text-[#5B5BD6]" aria-hidden="true" />
+            <div className="rounded-xl border border-zp-border bg-white p-4 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zp-text-secondary">
+                <Wallet className="h-4 w-4 text-zp-primary" aria-hidden="true" />
                 <span>Payment Method (Simulated)</span>
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -357,43 +357,43 @@ export function CartAndCheckoutDrawer({
                     onClick={() => setPaymentMethod(m.id)}
                     className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors ${
                       paymentMethod === m.id
-                        ? 'border-[#5B5BD6] bg-[#E0E7FF] text-[#3730A3]'
-                        : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC]'
+                        ? 'border-zp-primary bg-zp-tint text-zp-primary-deep'
+                        : 'border-zp-border bg-white text-zp-text hover:bg-zp-bg'
                     }`}
                   >
                     {m.label}
                   </button>
                 ))}
               </div>
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#475569]">
-                <p className="font-semibold text-[#0F172A]">Two-Stage Store Confirmation</p>
+              <div className="rounded-lg border border-zp-border bg-zp-bg p-3 text-xs text-zp-text-secondary">
+                <p className="font-semibold text-zp-text">Two-Stage Store Confirmation</p>
                 <p className="mt-0.5">
                   The store verifies physical shelf stock first (120s confirmation SLA). Payment only proceeds once confirmed.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2 text-sm">
-              <div className="flex justify-between text-[#475569]">
+            <div className="rounded-xl border border-zp-border bg-white p-4 space-y-2 text-sm">
+              <div className="flex justify-between text-zp-text-secondary">
                 <span>Item Subtotal</span>
-                <span className="font-medium text-[#0F172A]">{formatInr(subtotalPaise)}</span>
+                <span className="font-medium text-zp-text">{formatInr(subtotalPaise)}</span>
               </div>
-              <div className="flex justify-between text-[#475569]">
+              <div className="flex justify-between text-zp-text-secondary">
                 <span>Delivery Fee</span>
                 {freeDeliveryUnlocked && feePolicy.deliveryChargePaise > 0 ? (
                   <span className="flex items-center gap-1.5">
                     <span className="text-xs line-through">{formatInr(feePolicy.deliveryChargePaise)}</span>
-                    <span className="font-semibold text-[#166534]">FREE</span>
+                    <span className="font-semibold text-zp-success-text">FREE</span>
                   </span>
                 ) : (
-                  <span className="font-medium text-[#0F172A]">{formatInr(deliveryFee)}</span>
+                  <span className="font-medium text-zp-text">{formatInr(deliveryFee)}</span>
                 )}
               </div>
-              <div className="flex justify-between text-[#475569]">
+              <div className="flex justify-between text-zp-text-secondary">
                 <span>Platform Fee</span>
-                <span className="font-medium text-[#0F172A]">{formatInr(platformFee)}</span>
+                <span className="font-medium text-zp-text">{formatInr(platformFee)}</span>
               </div>
-              <div className="flex justify-between border-t border-[#E2E8F0] pt-2.5 text-base font-bold text-[#0F172A]">
+              <div className="flex justify-between border-t border-zp-border pt-2.5 text-base font-bold text-zp-text">
                 <span>Total Payable</span>
                 <span>{formatInr(grandTotal)}</span>
               </div>
@@ -402,25 +402,25 @@ export function CartAndCheckoutDrawer({
         )}
 
         {step === 'placed' && placedOrder && (
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-4">
+          <div className="rounded-xl border border-zp-border bg-white p-5 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-7 w-7 shrink-0 text-[#166534]" aria-hidden="true" />
+                <CheckCircle2 className="h-7 w-7 shrink-0 text-zp-success-text" aria-hidden="true" />
                 <div>
-                  <h3 className="text-base font-bold text-[#0F172A]">Order #{placedOrder.orderNumber}</h3>
-                  <p className="text-xs text-[#475569]">{placedOrder.storeName}</p>
+                  <h3 className="text-base font-bold text-zp-text">Order #{placedOrder.orderNumber}</h3>
+                  <p className="text-xs text-zp-text-secondary">{placedOrder.storeName}</p>
                 </div>
               </div>
               <StatusBadge status={placedOrder.status} />
             </div>
 
-            <div className="space-y-1.5 border-t border-[#E2E8F0] pt-3 text-xs text-[#475569]">
-              <p>Deliver to: <span className="font-semibold text-[#0F172A]">{placedOrder.deliveryArea}</span></p>
-              <p>Total: <span className="font-bold text-[#0F172A]">{formatInr(placedOrder.totalPaise)}</span></p>
+            <div className="space-y-1.5 border-t border-zp-border pt-3 text-xs text-zp-text-secondary">
+              <p>Deliver to: <span className="font-semibold text-zp-text">{placedOrder.deliveryArea}</span></p>
+              <p>Total: <span className="font-bold text-zp-text">{formatInr(placedOrder.totalPaise)}</span></p>
             </div>
 
             {(placedOrder.status === 'PAYMENT_PENDING' || placedOrder.status === 'PAYMENT_FAILED') && (
-              <div className="space-y-3 border-t border-[#E2E8F0] pt-3">
+              <div className="space-y-3 border-t border-zp-border pt-3">
                 <Select
                   label="Simulated Payment Outcome"
                   value={simulateOutcome}
@@ -441,7 +441,7 @@ export function CartAndCheckoutDrawer({
             )}
 
             {placedOrder.status === 'PENDING_STORE_CONFIRMATION' && (
-              <p className="rounded-lg bg-[#FEF3C7] px-3 py-2 text-xs text-[#92400E]">
+              <p className="rounded-lg bg-zp-warning-bg px-3 py-2 text-xs text-zp-warning-text">
                 Awaiting physical shelf confirmation from {placedOrder.storeName}. Track real-time progress under My Orders.
               </p>
             )}

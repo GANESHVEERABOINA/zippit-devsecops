@@ -117,19 +117,19 @@ export function AccountMenuDrawer({
     >
       <div className="space-y-4">
         {error && (
-          <div role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-xs font-medium text-[#991B1B]">
+          <div role="alert" className="rounded-xl border border-zp-error-border bg-zp-error-bg px-3 py-2 text-xs font-medium text-zp-error-text">
             {error}
           </div>
         )}
 
         {!user ? (
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-4">
-            <div className="flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+          <div className="rounded-xl border border-zp-border bg-white p-4 space-y-4">
+            <div className="flex rounded-lg border border-zp-border bg-zp-bg p-1">
               <button
                 type="button"
                 onClick={() => setAuthTab('login')}
                 className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-colors ${
-                  authTab === 'login' ? 'bg-white text-[#5B5BD6] shadow-xs' : 'text-[#475569]'
+                  authTab === 'login' ? 'bg-white text-zp-primary shadow-xs' : 'text-zp-text-secondary'
                 }`}
               >
                 Sign In
@@ -138,7 +138,7 @@ export function AccountMenuDrawer({
                 type="button"
                 onClick={() => setAuthTab('register')}
                 className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-colors ${
-                  authTab === 'register' ? 'bg-white text-[#5B5BD6] shadow-xs' : 'text-[#475569]'
+                  authTab === 'register' ? 'bg-white text-zp-primary shadow-xs' : 'text-zp-text-secondary'
                 }`}
               >
                 Create Account
@@ -195,13 +195,13 @@ export function AccountMenuDrawer({
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E0E7FF] text-[#3730A3]">
+            <div className="flex items-center gap-3 rounded-xl border border-zp-border bg-white p-3.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zp-tint text-zp-primary-deep">
                 <UserIcon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#0F172A]">{user.fullName}</p>
-                <p className="truncate text-xs text-[#475569]">{user.email}</p>
+                <p className="truncate text-sm font-bold text-zp-text">{user.fullName}</p>
+                <p className="truncate text-xs text-zp-text-secondary">{user.email}</p>
               </div>
             </div>
 
@@ -218,18 +218,18 @@ export function AccountMenuDrawer({
                     key={tile.label}
                     type="button"
                     onClick={tile.action}
-                    className="flex flex-col items-start gap-2 rounded-xl border border-[#E2E8F0] bg-white p-3.5 text-left transition-colors hover:border-[#5B5BD6]"
+                    className="flex flex-col items-start gap-2 rounded-xl border border-zp-border bg-white p-3.5 text-left transition-colors hover:border-zp-primary"
                   >
-                    <Icon className="h-4 w-4 text-[#5B5BD6]" />
-                    <span className="text-xs font-semibold text-[#0F172A]">{tile.label}</span>
+                    <Icon className="h-4 w-4 text-zp-primary" />
+                    <span className="text-xs font-semibold text-zp-text">{tile.label}</span>
                   </button>
                 );
               })}
             </div>
 
             {showAddAddress && (
-              <form onSubmit={handleCreateAddress} className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 space-y-2.5">
-                <p className="text-xs font-bold text-[#0F172A]">Add Hyderabad Address</p>
+              <form onSubmit={handleCreateAddress} className="rounded-xl border border-zp-border bg-white p-3.5 space-y-2.5">
+                <p className="text-xs font-bold text-zp-text">Add Hyderabad Address</p>
                 <Select label="Neighborhood" value={newArea} onChange={(e) => setNewArea(e.target.value)}>
                   <option value="Ameerpet">Ameerpet</option>
                   <option value="SR Nagar">SR Nagar</option>
@@ -255,23 +255,23 @@ export function AccountMenuDrawer({
           </div>
         )}
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-3 space-y-1 text-xs">
+        <div className="rounded-xl border border-zp-border bg-white p-3 space-y-1 text-xs">
           <button
             type="button"
             onClick={() => { onSelectSection('about'); onClose(); }}
-            className="flex w-full items-center gap-2 rounded-lg p-2 text-left text-[#0F172A] hover:bg-[#F8FAFC]"
+            className="flex w-full items-center gap-2 rounded-lg p-2 text-left text-zp-text hover:bg-zp-bg"
           >
-            <Info className="h-4 w-4 text-[#5B5BD6]" /> About ZIPPIT Marketplace
+            <Info className="h-4 w-4 text-zp-primary" /> About ZIPPIT Marketplace
           </button>
           <button
             type="button"
             onClick={() => { onSelectSection('terms'); onClose(); }}
-            className="flex w-full items-center gap-2 rounded-lg p-2 text-left text-[#0F172A] hover:bg-[#F8FAFC]"
+            className="flex w-full items-center gap-2 rounded-lg p-2 text-left text-zp-text hover:bg-zp-bg"
           >
-            <FileText className="h-4 w-4 text-[#5B5BD6]" /> Terms, Privacy & Policies
+            <FileText className="h-4 w-4 text-zp-primary" /> Terms, Privacy & Policies
           </button>
-          <div className="flex items-center gap-2 px-2 py-1.5 text-[#475569]">
-            <Shield className="h-3.5 w-3.5 text-[#166534]" />
+          <div className="flex items-center gap-2 px-2 py-1.5 text-zp-text-secondary">
+            <Shield className="h-3.5 w-3.5 text-zp-success-text" />
             <span>Zero-Trust In-Memory Session</span>
           </div>
         </div>

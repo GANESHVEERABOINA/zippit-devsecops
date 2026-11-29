@@ -19,10 +19,10 @@ export function useToast() {
 }
 
 const TONE_CLS: Record<ToastMessage['tone'], string> = {
-  success: 'border-[#BBF7D0] bg-[#DCFCE7] text-[#166534]',
-  error: 'border-[#FECACA] bg-[#FEE2E2] text-[#991B1B]',
-  warning: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
-  info: 'border-[#C7D2FE] bg-[#E0E7FF] text-[#3730A3]',
+  success: 'border-zp-success-border bg-zp-success-bg text-zp-success-text',
+  error: 'border-zp-error-border bg-zp-error-bg text-zp-error-text',
+  warning: 'border-zp-warning-border bg-zp-warning-bg text-zp-warning-text',
+  info: 'border-zp-brand-border bg-zp-tint text-zp-primary-deep',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
