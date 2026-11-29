@@ -1,0 +1,60 @@
+# ==========================================
+# ENVIRONMENT FILES
+# ==========================================
+.env
+.env.*
+*.env
+*.env.*
+
+# ==========================================
+# PRIVATE INTERNAL DOCUMENTATION
+# ==========================================
+/docs/developer-handover/
+/docs/security/
+
+# DevOps handbooks
+DEVOPS_HANDBOOK.md
+DEVSECOPS_HANDBOOK.md
+SECURITY_HANDBOOK.md
+IMPLEMENTATION_STATUS.md
+
+# ==========================================
+# SECURITY SCAN REPORTS
+# ==========================================
+.security/
+security-reports/
+scan-reports/
+.sonar/
+.scannerwork/
+.trivycache/
+
+gitleaks-report.*
+trivy-report.*
+sonarqube-report.*
+zap-report.*
+defectdojo-report.*
+
+# ==========================================
+# CREDENTIALS AND PRIVATE KEYS
+# ==========================================
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+.vault-token
+kubeconfig
+kubeconfig.yaml
+credentials.json
+secrets.yaml
+secrets.yml
+
+# ==========================================
+# GENERATED FILES
+# ==========================================
+*.tsbuildinfo
+node_modules/
+dist/
+build/
+coverage/
+*.log

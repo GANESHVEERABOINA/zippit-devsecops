@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+model Cart {
+  id         String     @id @default(uuid()) @db.Uuid
+  customerId String     @unique @map("customer_id") @db.Uuid
+  storeId    String?    @map("store_id") @db.Uuid
+  storeName  String?    @map("store_name")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+  items      CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  cartId         String   @map("cart_id") @db.Uuid
+  listingId      String   @map("listing_id") @db.Uuid
+  productId      String   @map("product_id") @db.Uuid
+  productName    String   @map("product_name")
+  unitLabel      String   @map("unit_label")
+  imageUrl       String   @map("image_url")
+  unitPricePaise Int      @map("unit_price_paise")
+  quantity       Int
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  cart           Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, listingId])
+  @@map("cart_items")
+}
+
+model ProcessedEvent {
+  eventId         String   @id @map("event_id") @db.Uuid
+  eventType       String   @map("event_type")
+  consumerService String   @map("consumer_service")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}

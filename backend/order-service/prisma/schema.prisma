@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING_STORE_CONFIRMATION
+  STORE_ACCEPTED
+  PAYMENT_PENDING
+  PAYMENT_FAILED
+  CONFIRMED
+  PREPARING
+  READY_FOR_PICKUP
+  AWAITING_DELIVERY_PARTNER
+  PARTNER_ASSIGNED
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+}
+
+model Order {
+  id                    String      @id @default(uuid()) @db.Uuid
+  orderNumber           String      @unique @map("order_number")
+  customerId            String      @map("customer_id") @db.Uuid
+  storeId               String      @map("store_id") @db.Uuid
+  storeOwnerUserId      String      @map("store_owner_user_id") @db.Uuid
+  storeName             String      @map("store_name")
+  deliveryAddressId     String?     @map("delivery_address_id") @db.Uuid
+  deliveryLabel         String      @map("delivery_label")
+  deliveryArea          String      @map("delivery_area")
+  deliveryAddressLine   String      @map("delivery_address_line")
+  deliveryLat           Float       @map("delivery_lat")
+  deliveryLng           Float       @map("delivery_lng")
+  pickupLat             Float       @map("pickup_lat")
+  pickupLng             Float       @map("pickup_lng")
+  status                OrderStatus @default(PENDING_STORE_CONFIRMATION)
+  subtotalPaise         Int         @map("subtotal_paise")
+  deliveryChargePaise   Int         @map("delivery_charge_paise")
+  platformFeePaise      Int         @map("platform_fee_paise")
+  totalPaise            Int         @map("total_paise")
+  paymentMethod         String?     @map("payment_method")
+  reservationId         String?     @map("reservation_id") @db.Uuid
+  assignedPartnerId     String?     @map("assigned_partner_id") @db.Uuid
+  confirmationExpiresAt DateTime    @map("confirmation_expires_at")
+  rejectionReason       String?     @map("rejection_reason")
+  alternativeOptions    Json?       @map("alternative_options")
+  idempotencyKey        String      @unique @map("idempotency_key")
+  createdAt             DateTime    @default(now()) @map("created_at")
+  updatedAt             DateTime    @updatedAt @map("updated_at")
+  items                 OrderItem[]
+  history               OrderStateHistory[]
+
+  @@index([customerId, createdAt])
+  @@index([storeId, status])
+  @@index([status, confirmationExpiresAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String @id @default(uuid()) @db.Uuid
+  orderId        String @map("order_id") @db.Uuid
+  listingId      String @map("listing_id") @db.Uuid
+  productId      String @map("product_id") @db.Uuid
+  productName    String @map("product_name")
+  unitLabel      String @map("unit_label")
+  unitPricePaise Int    @map("unit_price_paise")
+  quantity       Int
+  lineTotalPaise Int    @map("line_total_paise")
+  order          Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderStateHistory {
+  id         String      @id @default(uuid()) @db.Uuid
+  orderId    String      @map("order_id") @db.Uuid
+  fromStatus OrderStatus? @map("from_status")
+  toStatus   OrderStatus @map("to_status")
+  actorRole  String      @map("actor_role")
+  actorId    String?     @map("actor_id") @db.Uuid
+  note       String?
+  createdAt  DateTime    @default(now()) @map("created_at")
+  order      Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@map("order_state_history")
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  eventId       String    @unique @map("event_id") @db.Uuid
+  eventType     String    @map("event_type")
+  eventVersion  String    @default("1.0") @map("event_version")
+  correlationId String    @map("correlation_id")
+  payload       Json
+  publishedAt   DateTime? @map("published_at")
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}
+
+model ProcessedEvent {
+  eventId         String   @id @map("event_id") @db.Uuid
+  eventType       String   @map("event_type")
+  consumerService String   @map("consumer_service")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}

@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum DisputeCategory {
+  MISSING_ITEM
+  DAMAGED_GOODS
+  WRONG_ITEM
+  DELAYED_DELIVERY
+  PAYMENT_ISSUE
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED_REFUND_APPROVED
+  REJECTED
+}
+
+model OrderFeedback {
+  id             String   @id @default(uuid()) @db.Uuid
+  orderId        String   @unique @map("order_id") @db.Uuid
+  customerId     String   @map("customer_id") @db.Uuid
+  storeId        String   @map("store_id") @db.Uuid
+  storeRating    Int      @map("store_rating")
+  deliveryRating Int      @map("delivery_rating")
+  comment        String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([storeId, createdAt])
+  @@index([customerId, createdAt])
+  @@map("order_feedback")
+}
+
+model SupportTicket {
+  id             String         @id @default(uuid()) @db.Uuid
+  ticketNumber   String         @unique @map("ticket_number")
+  requesterId    String         @map("requester_id") @db.Uuid
+  requesterRole  String         @map("requester_role")
+  orderId        String?        @map("order_id") @db.Uuid
+  category       String
+  subject        String
+  description    String
+  priority       TicketPriority @default(MEDIUM)
+  status         TicketStatus   @default(OPEN)
+  resolutionNote String?        @map("resolution_note")
+  assignedAdminId String?       @map("assigned_admin_id") @db.Uuid
+  resolvedAt     DateTime?      @map("resolved_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  @@index([requesterId, createdAt])
+  @@index([status, priority])
+  @@map("support_tickets")
+}
+
+model OrderDispute {
+  id                  String          @id @default(uuid()) @db.Uuid
+  disputeNumber       String          @unique @map("dispute_number")
+  orderId             String          @map("order_id") @db.Uuid
+  raisedById          String          @map("raised_by_id") @db.Uuid
+  raisedByRole        String          @map("raised_by_role")
+  storeId             String          @map("store_id") @db.Uuid
+  category            DisputeCategory
+  description         String
+  requestedRefundPaise Int            @default(0) @map("requested_refund_paise")
+  approvedRefundPaise  Int            @default(0) @map("approved_refund_paise")
+  status              DisputeStatus   @default(OPEN)
+  resolutionNote      String?         @map("resolution_note")
+  reviewedByAdminId   String?         @map("reviewed_by_admin_id") @db.Uuid
+  resolvedAt          DateTime?       @map("resolved_at")
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  @@index([raisedById, createdAt])
+  @@index([status, createdAt])
+  @@map("order_disputes")
+}
+
+model SupportAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  actorRole  String   @map("actor_role")
+  action     String
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id")
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([targetType, targetId])
+  @@map("support_audit_logs")
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  eventId       String    @unique @map("event_id") @db.Uuid
+  eventType     String    @map("event_type")
+  eventVersion  String    @default("1.0") @map("event_version")
+  correlationId String    @map("correlation_id")
+  payload       Json
+  publishedAt   DateTime? @map("published_at")
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}

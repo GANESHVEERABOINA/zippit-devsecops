@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Fresh Ginger Root">
+  <defs>
+    <radialGradient id="bg_VEG-015" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bg_VEG-015)"/>
+  <ellipse cx="120" cy="182" rx="64" ry="12" fill="#4F46E5" opacity="0.12"/>
+  <g transform="translate(120,120)">
+      <ellipse cx="-14" cy="8" rx="28" ry="22" fill="#D97706" stroke="#CBD5E1" stroke-width="2"/>
+      <ellipse cx="16" cy="-4" rx="22" ry="28" fill="#B45309" stroke="#CBD5E1" stroke-width="2"/>
+      <ellipse cx="22" cy="24" rx="18" ry="14" fill="#F59E0B"/>
+    </g>
+  <rect x="70" y="198" width="100" height="24" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="120" y="214" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">200 g</text>
+</svg>

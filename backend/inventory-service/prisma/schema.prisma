@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+enum AvailabilityStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+}
+
+enum ReservationStatus {
+  ACTIVE
+  COMMITTED
+  RELEASED
+  EXPIRED
+}
+
+enum AdjustmentType {
+  RESTOCK
+  OFFLINE_SALE
+  PHYSICAL_RECONCILIATION
+  DAMAGE_WRITE_OFF
+  ORDER_DISCREPANCY
+}
+
+model InventoryItem {
+  id                 String               @id @default(uuid()) @db.Uuid
+  storeId            String               @map("store_id") @db.Uuid
+  ownerUserId        String               @map("owner_user_id") @db.Uuid
+  listingId          String               @unique @map("listing_id") @db.Uuid
+  productId          String               @map("product_id") @db.Uuid
+  onHandQty          Int                  @map("on_hand_qty")
+  reservedQty        Int                  @default(0) @map("reserved_qty")
+  lowStockThreshold  Int                  @default(5) @map("low_stock_threshold")
+  availabilityStatus AvailabilityStatus   @default(IN_STOCK) @map("availability_status")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  adjustments        InventoryAdjustment[]
+
+  @@index([storeId, availabilityStatus])
+  @@map("inventory_items")
+}
+
+model InventoryReservation {
+  id          String                    @id @default(uuid()) @db.Uuid
+  orderId     String                    @unique @map("order_id") @db.Uuid
+  storeId     String                    @map("store_id") @db.Uuid
+  status      ReservationStatus         @default(ACTIVE)
+  expiresAt   DateTime                  @map("expires_at")
+  committedAt DateTime?                 @map("committed_at")
+  releasedAt  DateTime?                 @map("released_at")
+  reason      String?
+  createdAt   DateTime                  @default(now()) @map("created_at")
+  items       InventoryReservationItem[]
+
+  @@index([status, expiresAt])
+  @@map("inventory_reservations")
+}
+
+model InventoryReservationItem {
+  id            String               @id @default(uuid()) @db.Uuid
+  reservationId String               @map("reservation_id") @db.Uuid
+  listingId     String               @map("listing_id") @db.Uuid
+  quantity      Int
+  reservation   InventoryReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@unique([reservationId, listingId])
+  @@map("inventory_reservation_items")
+}
+
+model InventoryAdjustment {
+  id              String         @id @default(uuid()) @db.Uuid
+  inventoryItemId String         @map("inventory_item_id") @db.Uuid
+  storeId         String         @map("store_id") @db.Uuid
+  actorUserId     String?        @map("actor_user_id") @db.Uuid
+  type            AdjustmentType
+  quantityDelta   Int            @map("quantity_delta")
+  previousOnHand  Int            @map("previous_on_hand")
+  newOnHand       Int            @map("new_on_hand")
+  reason          String
+  createdAt       DateTime       @default(now()) @map("created_at")
+  inventoryItem   InventoryItem  @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@map("inventory_adjustments")
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  eventId       String    @unique @map("event_id") @db.Uuid
+  eventType     String    @map("event_type")
+  eventVersion  String    @default("1.0") @map("event_version")
+  correlationId String    @map("correlation_id")
+  payload       Json
+  publishedAt   DateTime? @map("published_at")
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}
+
+model ProcessedEvent {
+  eventId         String   @id @map("event_id") @db.Uuid
+  eventType       String   @map("event_type")
+  consumerService String   @map("consumer_service")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}

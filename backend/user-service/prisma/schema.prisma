@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+model UserProfile {
+  userId               String    @id @map("user_id") @db.Uuid
+  email                String    @unique
+  fullName             String    @map("full_name")
+  phone                String?
+  role                 String    @default("CUSTOMER")
+  preferredPaymentMode String?   @map("preferred_payment_mode")
+  notifyOrderUpdates   Boolean   @default(true) @map("notify_order_updates")
+  notifyPromotions     Boolean   @default(false) @map("notify_promotions")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  addresses            Address[]
+
+  @@map("user_profiles")
+}
+
+model Address {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @map("user_id") @db.Uuid
+  label       String
+  recipient   String
+  phone       String
+  line1       String
+  landmark    String?
+  area        String
+  city        String      @default("Hyderabad")
+  pincode     String
+  latitude    Float
+  longitude   Float
+  isDefault   Boolean     @default(false) @map("is_default")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  profile     UserProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, isDefault])
+  @@map("addresses")
+}
+
+model ProcessedEvent {
+  eventId         String   @id @map("event_id") @db.Uuid
+  eventType       String   @map("event_type")
+  consumerService String   @map("consumer_service")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}

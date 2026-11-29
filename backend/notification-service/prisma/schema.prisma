@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL_SIM
+  SMS_SIM
+  PUSH_SIM
+}
+
+enum DeliveryState {
+  SENT
+  READ
+  FAILED
+}
+
+model Notification {
+  id            String              @id @default(uuid()) @db.Uuid
+  userId        String              @map("user_id") @db.Uuid
+  recipientRole String              @map("recipient_role")
+  channel       NotificationChannel @default(IN_APP)
+  eventType     String              @map("event_type")
+  title         String
+  body          String
+  metadata      Json?
+  status        DeliveryState       @default(SENT)
+  isSimulated   Boolean             @default(true) @map("is_simulated")
+  readAt        DateTime?           @map("read_at")
+  createdAt     DateTime            @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model ProcessedEvent {
+  eventId         String   @id @map("event_id") @db.Uuid
+  eventType       String   @map("event_type")
+  consumerService String   @map("consumer_service")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}

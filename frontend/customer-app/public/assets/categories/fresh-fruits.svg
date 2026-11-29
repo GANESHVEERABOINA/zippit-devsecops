@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Fresh Fruits">
+  <rect width="120" height="120" rx="24" fill="#FFF7ED"/>
+  <circle cx="44" cy="68" r="24" fill="#EA580C"/>
+  <path d="M72,38 C56,56 76,84 96,78 C84,66 80,50 84,36 Z" fill="#FACC15"/>
+  <path d="M40,42 C48,30 62,32 58,44 Z" fill="#16A34A"/>
+</svg>

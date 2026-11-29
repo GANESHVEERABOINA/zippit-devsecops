@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --zippit-primary: #5B5BD6;
+  --zippit-primary-hover: #4F46C5;
+  --zippit-bg: #F8FAFC;
+  --zippit-surface: #FFFFFF;
+  --zippit-text: #0F172A;
+  --zippit-text-secondary: #475569;
+  --zippit-border: #E2E8F0;
+
+  --zippit-success-bg: #DCFCE7;
+  --zippit-success-text: #166534;
+  --zippit-warning-bg: #FEF3C7;
+  --zippit-warning-text: #92400E;
+  --zippit-progress-bg: #E0E7FF;
+  --zippit-progress-text: #3730A3;
+  --zippit-error-bg: #FEE2E2;
+  --zippit-error-text: #991B1B;
+  --zippit-neutral-bg: #F1F5F9;
+  --zippit-neutral-text: #475569;
+  --zippit-approved-bg: #DBEAFE;
+  --zippit-approved-text: #1E40AF;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--zippit-bg);
+  color: var(--zippit-text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+*:focus-visible {
+  outline: 2px solid #5B5BD6;
+  outline-offset: 2px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

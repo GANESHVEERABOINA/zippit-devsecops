@@ -1,0 +1,14 @@
+{
+  "name": "@zippit/e2e-tests",
+  "version": "1.0.0",
+  "description": "End-to-End Playwright and Security Verification Suite for ZIPPIT Microservices",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:security": "playwright test tests/security"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

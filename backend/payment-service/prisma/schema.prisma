@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+enum SimulatedPaymentMethod {
+  UPI_SIM
+  CARD_SIM
+  COD_SIM
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum SettlementStatus {
+  PENDING
+  COMPLETED
+  REVERSED
+}
+
+model FeePolicy {
+  id                         String   @id @default(uuid()) @db.Uuid
+  code                       String   @unique @default("DEFAULT")
+  deliveryChargePaise        Int      @default(3000) @map("delivery_charge_paise")
+  freeDeliveryThresholdPaise Int      @default(59900) @map("free_delivery_threshold_paise")
+  platformFeePaise           Int      @default(500) @map("platform_fee_paise")
+  storeCommissionBps         Int      @default(1000) @map("store_commission_bps")
+  updatedBy                  String?  @map("updated_by") @db.Uuid
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+
+  @@map("fee_policies")
+}
+
+model PaymentTransaction {
+  id                       String                 @id @default(uuid()) @db.Uuid
+  orderId                  String                 @unique @map("order_id") @db.Uuid
+  customerId               String                 @map("customer_id") @db.Uuid
+  storeId                  String                 @map("store_id") @db.Uuid
+  storeOwnerUserId         String                 @map("store_owner_user_id") @db.Uuid
+  idempotencyKey           String                 @unique @map("idempotency_key")
+  method                   SimulatedPaymentMethod
+  status                   PaymentStatus          @default(PENDING)
+  isSimulated              Boolean                @default(true) @map("is_simulated")
+  subtotalPaise            Int                    @map("subtotal_paise")
+  deliveryChargePaise      Int                    @map("delivery_charge_paise")
+  platformFeePaise         Int                    @map("platform_fee_paise")
+  customerTotalPaise       Int                    @map("customer_total_paise")
+  storeCommissionBps       Int                    @map("store_commission_bps")
+  storeCommissionPaise     Int                    @map("store_commission_paise")
+  storeNetSettlementPaise  Int                    @map("store_net_settlement_paise")
+  partnerCompensationPaise Int                    @map("partner_compensation_paise")
+  platformGrossRevPaise    Int                    @map("platform_gross_revenue_paise")
+  failureReason            String?                @map("failure_reason")
+  createdAt                DateTime               @default(now()) @map("created_at")
+  updatedAt                DateTime               @updatedAt @map("updated_at")
+  refund                   RefundRecord?
+
+  @@index([customerId, createdAt])
+  @@index([storeId, status])
+  @@map("payment_transactions")
+}
+
+model RefundRecord {
+  id            String             @id @default(uuid()) @db.Uuid
+  paymentId     String             @unique @map("payment_id") @db.Uuid
+  orderId       String             @unique @map("order_id") @db.Uuid
+  amountPaise   Int                @map("amount_paise")
+  reason        String
+  isSimulated   Boolean            @default(true) @map("is_simulated")
+  processedAt   DateTime           @default(now()) @map("processed_at")
+  payment       PaymentTransaction @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@map("refund_records")
+}
+
+model StoreSettlement {
+  id                  String           @id @default(uuid()) @db.Uuid
+  orderId             String           @unique @map("order_id") @db.Uuid
+  storeId             String           @map("store_id") @db.Uuid
+  storeOwnerUserId    String           @map("store_owner_user_id") @db.Uuid
+  grossSubtotalPaise  Int              @map("gross_subtotal_paise")
+  commissionPaise     Int              @map("commission_paise")
+  netSettlementPaise  Int              @map("net_settlement_paise")
+  platformFeePaise    Int              @map("platform_fee_paise")
+  platformGrossPaise  Int              @map("platform_gross_paise")
+  status              SettlementStatus @default(COMPLETED)
+  isSimulated         Boolean          @default(true) @map("is_simulated")
+  settledAt           DateTime         @default(now()) @map("settled_at")
+
+  @@index([storeId, settledAt])
+  @@index([storeOwnerUserId])
+  @@map("store_settlements")
+}
+
+model PartnerEarning {
+  id                 String   @id @default(uuid()) @db.Uuid
+  orderId            String   @unique @map("order_id") @db.Uuid
+  partnerId          String   @map("partner_id") @db.Uuid
+  partnerUserId      String   @map("partner_user_id") @db.Uuid
+  compensationPaise  Int      @map("compensation_paise")
+  isSimulated        Boolean  @default(true) @map("is_simulated")
+  earnedAt           DateTime @default(now()) @map("earned_at")
+
+  @@index([partnerUserId, earnedAt])
+  @@map("partner_earnings")
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  eventId       String    @unique @map("event_id") @db.Uuid
+  eventType     String    @map("event_type")
+  eventVersion  String    @default("1.0") @map("event_version")
+  correlationId String    @map("correlation_id")
+  payload       Json
+  publishedAt   DateTime? @map("published_at")
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}
+
+model ProcessedEvent {
+  eventId         String   @id @map("event_id") @db.Uuid
+  eventType       String   @map("event_type")
+  consumerService String   @map("consumer_service")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}

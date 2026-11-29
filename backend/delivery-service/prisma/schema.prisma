@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+enum PartnerApprovalStatus {
+  PENDING_APPROVAL
+  APPROVED
+  SUSPENDED
+  REJECTED
+}
+
+enum PartnerAvailabilityStatus {
+  OFFLINE
+  ONLINE_AVAILABLE
+  ON_DELIVERY
+}
+
+enum AssignmentStatus {
+  OFFERED
+  ACCEPTED
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  EXPIRED
+}
+
+enum OfferAttemptStatus {
+  OFFERED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+model DeliveryPartner {
+  id                    String                    @id @default(uuid()) @db.Uuid
+  userId                String                    @unique @map("user_id") @db.Uuid
+  fullName              String                    @map("full_name")
+  phone                 String
+  vehicleType           String                    @map("vehicle_type")
+  vehicleNumber         String                    @map("vehicle_number")
+  approvalStatus        PartnerApprovalStatus     @default(PENDING_APPROVAL) @map("approval_status")
+  availabilityStatus    PartnerAvailabilityStatus @default(OFFLINE) @map("availability_status")
+  currentArea           String                    @map("current_area")
+  currentLat            Float                     @map("current_lat")
+  currentLng            Float                     @map("current_lng")
+  currentLocation       Unsupported("geography(Point, 4326)")? @map("current_location")
+  activeAssignmentCount Int                       @default(0) @map("active_assignment_count")
+  ratingAvg             Float                     @default(5.0) @map("rating_avg")
+  completedDeliveries   Int                       @default(0) @map("completed_deliveries")
+  lastHeartbeatAt       DateTime                  @default(now()) @map("last_heartbeat_at")
+  createdAt             DateTime                  @default(now()) @map("created_at")
+  updatedAt             DateTime                  @updatedAt @map("updated_at")
+  assignments           DeliveryAssignment[]
+
+  @@index([approvalStatus, availabilityStatus])
+  @@map("delivery_partners")
+}
+
+model DeliveryAssignment {
+  id                  String           @id @default(uuid()) @db.Uuid
+  orderId             String           @unique @map("order_id") @db.Uuid
+  orderNumber         String           @map("order_number")
+  storeId             String           @map("store_id") @db.Uuid
+  storeName           String           @map("store_name")
+  pickupLat           Float            @map("pickup_lat")
+  pickupLng           Float            @map("pickup_lng")
+  customerId          String           @map("customer_id") @db.Uuid
+  deliveryLabel       String           @map("delivery_label")
+  deliveryArea        String           @map("delivery_area")
+  deliveryAddressLine String           @map("delivery_address_line")
+  deliveryLat         Float            @map("delivery_lat")
+  deliveryLng         Float            @map("delivery_lng")
+  partnerId           String?          @map("partner_id") @db.Uuid
+  partnerUserId       String?          @map("partner_user_id") @db.Uuid
+  status              AssignmentStatus @default(OFFERED)
+  compensationPaise   Int              @default(3000) @map("compensation_paise")
+  offerExpiresAt      DateTime?        @map("offer_expires_at")
+  acceptedAt          DateTime?        @map("accepted_at")
+  pickedUpAt          DateTime?        @map("picked_up_at")
+  deliveredAt         DateTime?        @map("delivered_at")
+  cancellationReason  String?          @map("cancellation_reason")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+  partner             DeliveryPartner? @relation(fields: [partnerId], references: [id])
+
+  @@index([partnerId, status])
+  @@index([status, offerExpiresAt])
+  @@map("delivery_assignments")
+}
+
+model DeliveryOfferAttempt {
+  id        String             @id @default(uuid()) @db.Uuid
+  orderId   String             @map("order_id") @db.Uuid
+  partnerId String             @map("partner_id") @db.Uuid
+  status    OfferAttemptStatus @default(OFFERED)
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+
+  @@unique([orderId, partnerId])
+  @@index([orderId, status])
+  @@map("delivery_offer_attempts")
+}
+
+model DeliveryTrackingPing {
+  id           String   @id @default(uuid()) @db.Uuid
+  assignmentId String   @map("assignment_id") @db.Uuid
+  partnerId    String   @map("partner_id") @db.Uuid
+  lat          Float
+  lng          Float
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([assignmentId, createdAt])
+  @@map("delivery_tracking_pings")
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  eventId       String    @unique @map("event_id") @db.Uuid
+  eventType     String    @map("event_type")
+  eventVersion  String    @default("1.0") @map("event_version")
+  correlationId String    @map("correlation_id")
+  payload       Json
+  publishedAt   DateTime? @map("published_at")
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}
+
+model ProcessedEvent {
+  eventId         String   @id @map("event_id") @db.Uuid
+  eventType       String   @map("event_type")
+  consumerService String   @map("consumer_service")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}

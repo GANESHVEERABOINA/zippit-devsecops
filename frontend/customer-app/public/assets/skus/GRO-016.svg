@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Sona Masoori Raw Rice">
+  <defs>
+    <radialGradient id="bg_GRO-016" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bg_GRO-016)"/>
+  <ellipse cx="120" cy="182" rx="64" ry="12" fill="#2563EB" opacity="0.12"/>
+  <g transform="translate(120,120) rotate(0)">
+    <rect x="-38" y="-44" width="76" height="92" rx="12" fill="#2563EB"/>
+    <rect x="-38" y="-44" width="76" height="18" rx="6" fill="#1E3A8A"/>
+    <rect x="-30" y="-14" width="60" height="46" rx="8" fill="#DBEAFE" opacity="0.92"/>
+    <polygon points="0,-14 18,16 -18,16" fill="#FFFFFF" opacity="0.88"/>
+  </g>
+  <rect x="70" y="198" width="100" height="24" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="120" y="214" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">5 kg</text>
+</svg>

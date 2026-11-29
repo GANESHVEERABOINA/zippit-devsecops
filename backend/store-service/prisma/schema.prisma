@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_DATABASE_URL")
+}
+
+enum StoreApprovalStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+model Store {
+  id                   String              @id @default(uuid()) @db.Uuid
+  ownerUserId          String              @map("owner_user_id") @db.Uuid
+  name                 String
+  slug                 String              @unique
+  description          String
+  storeType            String              @map("store_type")
+  approvalStatus       StoreApprovalStatus @default(PENDING_APPROVAL) @map("approval_status")
+  isOpen               Boolean             @default(false) @map("is_open")
+  openingTime          String              @default("07:00") @map("opening_time")
+  closingTime          String              @default("22:30") @map("closing_time")
+  addressLine          String              @map("address_line")
+  area                 String
+  city                 String              @default("Hyderabad")
+  pincode              String
+  latitude             Float
+  longitude            Float
+  serviceRadiusMeters  Int                 @default(3000) @map("service_radius_meters")
+  avgPrepMinutes       Int                 @default(12) @map("avg_prep_minutes")
+  fulfillmentScore     Float               @default(0.95) @map("fulfillment_score")
+  suspensionReason     String?             @map("suspension_reason")
+  approvedBy           String?             @map("approved_by") @db.Uuid
+  approvedAt           DateTime?           @map("approved_at")
+  createdAt            DateTime            @default(now()) @map("created_at")
+  updatedAt            DateTime            @updatedAt @map("updated_at")
+
+  @@index([ownerUserId])
+  @@index([approvalStatus, isOpen])
+  @@map("stores")
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  eventId       String    @unique @map("event_id") @db.Uuid
+  eventType     String    @map("event_type")
+  eventVersion  String    @default("1.0") @map("event_version")
+  correlationId String    @map("correlation_id")
+  payload       Json
+  publishedAt   DateTime? @map("published_at")
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}

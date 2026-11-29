@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Badam Halwa Warm Jar">
+  <defs>
+    <radialGradient id="bg_CAK-009" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bg_CAK-009)"/>
+  <ellipse cx="120" cy="182" rx="64" ry="12" fill="#4F46E5" opacity="0.12"/>
+  <g transform="translate(120,122)">
+      <path d="M-40,-10 C-44,36 -26,50 0,50 C26,50 44,36 40,-10 Z" fill="#4F46E5"/>
+      <ellipse cx="0" cy="-10" rx="40" ry="12" fill="#FFFFFF" stroke="#312E81" stroke-width="3"/>
+      <ellipse cx="0" cy="-12" rx="32" ry="8" fill="#E0E7FF"/>
+    </g>
+  <rect x="70" y="198" width="100" height="24" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="120" y="214" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">250 g</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Ooty Carrots">
+  <defs>
+    <radialGradient id="bg_VEG-007" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FFEDD5"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bg_VEG-007)"/>
+  <ellipse cx="120" cy="182" rx="64" ry="12" fill="#EA580C" opacity="0.12"/>
+  <g transform="translate(120,122) rotate(18)">
+      <path d="M-32,-48 C-40,-66 -20,-68 -18,-50 M-20,-50 C-18,-72 -2,-70 -4,-48" stroke="#16A34A" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M-36,-46 C-28,-54 4,-44 10,-32 L-16,56 C-22,62 -28,60 -28,50 Z" fill="#EA580C"/>
+      <path d="M-12,-40 C-4,-48 26,-38 30,-26 L4,52 C-2,58 -8,56 -8,46 Z" fill="#F97316"/>
+      <line x1="-18" y1="-20" x2="-4" y2="-16" stroke="#FED7AA" stroke-width="2.5"/>
+      <line x1="-14" y1="6" x2="-2" y2="9" stroke="#FED7AA" stroke-width="2.5"/>
+    </g>
+  <rect x="70" y="198" width="100" height="24" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="120" y="214" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">500 g</text>
+</svg>

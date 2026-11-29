@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Paper Boat Aamras Mango Drink">
+  <defs>
+    <radialGradient id="bg_DRK-004" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FFEDD5"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bg_DRK-004)"/>
+  <ellipse cx="120" cy="182" rx="64" ry="12" fill="#EA580C" opacity="0.12"/>
+  <g transform="translate(120,122) rotate(4)">
+      <polygon points="-28,-40 28,-40 36,-22 -36,-22" fill="#7C2D12"/>
+      <rect x="-36" y="-22" width="72" height="76" rx="8" fill="#FFFFFF" stroke="#EA580C" stroke-width="3"/>
+      <rect x="-36" y="4" width="72" height="32" fill="#EA580C"/>
+      <circle cx="0" cy="20" r="10" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="6" y="-50" width="16" height="10" rx="3" fill="#EA580C"/>
+    </g>
+  <rect x="70" y="198" width="100" height="24" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="120" y="214" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">250 ml</text>
+</svg>
