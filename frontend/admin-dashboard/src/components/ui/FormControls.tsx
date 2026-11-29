@@ -22,7 +22,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <div className={`space-y-1.5 ${containerClassName}`}>
       {label && (
-        <label htmlFor={inputId} className="block text-xs font-semibold text-[#0F172A]">
+        <label htmlFor={inputId} className="block text-xs font-semibold text-zp-text">
           {label}
         </label>
       )}
@@ -33,9 +33,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           type={resolvedType}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-[#0F172A] placeholder-[#94A3B8] transition-colors focus:border-[#5B5BD6] focus:outline-none disabled:bg-[#F1F5F9] disabled:text-[#475569] ${
+          className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-zp-text placeholder-zp-placeholder transition-colors focus:border-zp-primary focus:outline-none disabled:bg-zp-neutral disabled:text-zp-text-secondary ${
             isPassword ? 'pr-10' : ''
-          } ${error ? 'border-[#991B1B]' : 'border-[#E2E8F0]'} ${className}`}
+          } ${error ? 'border-zp-error-text' : 'border-zp-border'} ${className}`}
           {...rest}
         />
         {isPassword && (
@@ -43,15 +43,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             type="button"
             onClick={() => setRevealed((v) => !v)}
             aria-label={revealed ? 'Hide password' : 'Show password'}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-zp-text-secondary hover:bg-zp-neutral hover:text-zp-text"
           >
             {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         )}
       </div>
-      {hint && !error && <p className="text-[11px] text-[#475569]">{hint}</p>}
+      {hint && !error && <p className="text-[11px] text-zp-text-secondary">{hint}</p>}
       {error && (
-        <p id={errorId} role="alert" className="text-xs font-medium text-[#991B1B]">
+        <p id={errorId} role="alert" className="text-xs font-medium text-zp-error-text">
           {error}
         </p>
       )}
@@ -71,12 +71,12 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
   const hasValue = typeof value === 'string' ? value.length > 0 : Boolean(value);
   return (
     <div className="relative w-full">
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" aria-hidden="true" />
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zp-text-secondary" aria-hidden="true" />
       <input
         ref={ref}
         type="search"
         value={value}
-        className={`w-full rounded-lg border border-[#E2E8F0] bg-white py-2 pl-9 pr-14 text-sm text-[#0F172A] placeholder-[#94A3B8] transition-colors focus:border-[#5B5BD6] focus:outline-none ${className}`}
+        className={`w-full rounded-lg border border-zp-border bg-white py-2 pl-9 pr-14 text-sm text-zp-text placeholder-zp-placeholder transition-colors focus:border-zp-primary focus:outline-none ${className}`}
         {...rest}
       />
       <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
@@ -85,12 +85,12 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
             type="button"
             onClick={onClear}
             aria-label="Clear search"
-            className="rounded p-1 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            className="rounded p-1 text-zp-text-secondary hover:bg-zp-neutral hover:text-zp-text"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         ) : shortcutHint ? (
-          <kbd className="hidden rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#475569] sm:inline-block">
+          <kbd className="hidden rounded border border-zp-border bg-zp-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zp-text-secondary sm:inline-block">
             {shortcutHint}
           </kbd>
         ) : null}
@@ -110,19 +110,19 @@ export function Select({ label, id, containerClassName = '', className = '', chi
   return (
     <div className={`space-y-1.5 ${containerClassName}`}>
       {label && (
-        <label htmlFor={selectId} className="block text-xs font-semibold text-[#0F172A]">
+        <label htmlFor={selectId} className="block text-xs font-semibold text-zp-text">
           {label}
         </label>
       )}
       <div className="relative">
         <select
           id={selectId}
-          className={`w-full appearance-none rounded-lg border border-[#E2E8F0] bg-white py-2 pl-3 pr-8 text-sm text-[#0F172A] focus:border-[#5B5BD6] focus:outline-none disabled:bg-[#F1F5F9] disabled:text-[#475569] ${className}`}
+          className={`w-full appearance-none rounded-lg border border-zp-border bg-white py-2 pl-3 pr-8 text-sm text-zp-text focus:border-zp-primary focus:outline-none disabled:bg-zp-neutral disabled:text-zp-text-secondary ${className}`}
           {...rest}
         >
           {children}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" aria-hidden="true" />
+        <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zp-text-secondary" aria-hidden="true" />
       </div>
     </div>
   );
@@ -143,10 +143,10 @@ export function ToggleSwitch({ checked, onChange, label, description, disabled =
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <label htmlFor={id} className="block text-sm font-semibold text-[#0F172A] cursor-pointer">
+        <label htmlFor={id} className="block text-sm font-semibold text-zp-text cursor-pointer">
           {label}
         </label>
-        {description && <p className="text-xs text-[#475569]">{description}</p>}
+        {description && <p className="text-xs text-zp-text-secondary">{description}</p>}
       </div>
       <button
         id={id}
@@ -157,7 +157,7 @@ export function ToggleSwitch({ checked, onChange, label, description, disabled =
         disabled={isDisabled}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-          checked ? 'bg-[#5B5BD6]' : 'bg-[#CBD5E1]'
+          checked ? 'bg-zp-primary' : 'bg-zp-border-strong'
         }`}
       >
         <span

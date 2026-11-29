@@ -15,6 +15,9 @@ import {
   Store,
   Truck,
   Users,
+  Zap,
+  Wallet,
+  ArrowRight,
 } from 'lucide-react';
 import {
   AdminApiError,
@@ -320,22 +323,21 @@ function AdminDashboardApp() {
   // Unauthenticated Two-Step MFA Gate
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-4">
-        <Card className="w-full max-w-md space-y-5" padding="lg">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#5B5BD6] text-white shadow-xs">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-extrabold text-[#0F172A]">ZIPPIT Admin Control Plane</h1>
-              <p className="text-xs text-[#475569]">Mandatory Two-Factor TOTP Authentication</p>
-            </div>
-          </div>
+      <div className="ad-login">
+        <section className="ad-login-brand" aria-label="Zippit administration">
+          <div className="ad-brand"><span className="ad-mark"><Zap size={24} fill="currentColor" aria-hidden="true" /></span><span className="ad-wordmark">zippit</span><small>Administration</small></div>
+          <div className="ad-login-copy"><p className="ad-kicker">PLATFORM OPERATIONS</p><h2>One workspace.<br />Every local operation.</h2><p>Oversee merchant approvals, delivery operations, commerce records and platform security.</p>
+          <div className="ad-login-security"><ShieldCheck size={26} aria-hidden="true" /><div><strong>Restricted administrator access</strong><p>Credentials and authenticator verification required.</p></div></div></div>
+          <p className="ad-login-foot">Zippit · Everything at your doorstep.</p>
+        </section>
+        <div className="ad-login-panel">
+          <Card className="ad-login-card space-y-5" padding="lg">
+            <div className="ad-login-title"><p className="ad-eyebrow">{mfaChallengeToken ? 'STEP 2 OF 2 · VERIFICATION' : 'STEP 1 OF 2 · SIGN IN'}</p><h1>ZIPPIT Admin Control Plane</h1><p>Mandatory Two-Factor TOTP Authentication</p></div>
 
           {authError && (
             <div
               role="alert"
-              className="rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-2.5 text-xs font-medium text-[#991B1B]"
+              className="rounded-xl border border-zp-error-border bg-zp-error-bg px-3.5 py-2.5 text-xs font-medium text-zp-error-text"
             >
               {authError}
             </div>
@@ -374,7 +376,7 @@ function AdminDashboardApp() {
               }}
               className="space-y-4"
             >
-              <div className="rounded-xl border border-[#C7D2FE] bg-[#E0E7FF] px-3.5 py-2.5 text-xs font-medium text-[#3730A3]">
+              <div className="rounded-xl border border-zp-brand-border bg-zp-tint px-3.5 py-2.5 text-xs font-medium text-zp-primary-deep">
                 Enter the 6-digit verification code from your authenticator app. Verification submits automatically once all 6 digits are entered.
               </div>
               <Input
@@ -426,25 +428,18 @@ function AdminDashboardApp() {
               </div>
             </form>
           )}
-        </Card>
+          </Card>
+        </div>
       </div>
     );
   }
 
   const sidebarContent = (
     <>
-      <div className="border-b border-[#E2E8F0] px-4 py-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5B5BD6] text-xs font-extrabold text-white">
-            Z
-          </span>
-          <div className="min-w-0">
-            <span className="block text-sm font-extrabold tracking-tight text-[#0F172A]">ZIPPIT ADMIN</span>
-            <p className="truncate text-[11px] text-[#475569]">{user.email}</p>
-          </div>
-        </div>
-      </div>
-      <nav aria-label="Admin sections" className="flex-1 overflow-y-auto p-2.5 space-y-1">
+      <div className="ad-sidebar-brand"><div className="ad-brand"><span className="ad-mark"><Zap size={22} fill="currentColor" aria-hidden="true" /></span><span className="ad-wordmark">zippit</span></div><p>ADMIN CONSOLE</p></div>
+      <div className="ad-sidebar-user"><ShieldCheck size={18} aria-hidden="true" /><div><strong>{user.fullName}</strong><small>{user.email}</small></div></div>
+      <p className="ad-nav-caption">WORKSPACE</p>
+      <nav aria-label="Admin sections" className="ad-nav">
         {navItems.map((n) => {
           const Icon = n.icon;
           const active = tab === n.id;
@@ -459,8 +454,9 @@ function AdminDashboardApp() {
                 setPage(1);
                 setMobileNavOpen(false);
               }}
-              className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                active ? 'bg-[#5B5BD6] text-white' : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+              aria-current={active ? "page" : undefined}
+              className={`ad-nav-item ${
+                active ? 'ad-nav-active' : ''
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -470,7 +466,7 @@ function AdminDashboardApp() {
               {n.badge !== undefined && (
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                    active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#475569]'
+                    active ? 'bg-zp-primary/10 text-zp-primary' : 'bg-zp-neutral text-zp-text-secondary'
                   }`}
                 >
                   {n.badge}
@@ -480,7 +476,7 @@ function AdminDashboardApp() {
           );
         })}
       </nav>
-      <div className="border-t border-[#E2E8F0] p-3">
+      <div className="border-t border-zp-border p-3">
         <Button
           variant="danger"
           size="sm"
@@ -489,6 +485,8 @@ function AdminDashboardApp() {
           onClick={async () => {
             await adminApi.logout();
             setUser(null);
+            setAnalytics(null); setStores([]); setPartners([]); setCategories([]); setOrders([]); setUsers([]); setTickets([]); setDisputes([]); setAuditLogs([]);
+            setConfirmAction(null); setNewCatOpen(false); setMobileNavOpen(false); setOpError(null); setTab('overview'); setTableSearch(''); setPage(1);
           }}
         >
           Sign Out
@@ -500,16 +498,16 @@ function AdminDashboardApp() {
   const settlementColumns: Array<ColumnDef<AdminSettlementRow>> = [
     { key: 'order', header: 'Order', render: (st) => <span className="font-mono font-semibold">{st.orderId.slice(0, 8).toUpperCase()}</span> },
     { key: 'gross', header: 'Gross Subtotal', render: (st) => formatInr(st.grossSubtotalPaise) },
-    { key: 'comm', header: 'Commission', render: (st) => <span className="text-[#991B1B]">-{formatInr(st.commissionPaise)}</span> },
-    { key: 'net', header: 'Net Settled', render: (st) => <span className="font-bold text-[#166534]">{formatInr(st.netSettlementPaise)}</span> },
+    { key: 'comm', header: 'Commission', render: (st) => <span className="text-zp-error-text">-{formatInr(st.commissionPaise)}</span> },
+    { key: 'net', header: 'Net Settled', render: (st) => <span className="font-bold text-zp-success-text">{formatInr(st.netSettlementPaise)}</span> },
     { key: 'status', header: 'Status', render: (st) => <StatusBadge status={st.status} /> },
   ];
 
   const activeNavLabel = navItems.find((n) => n.id === tab)?.label ?? 'Dashboard';
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-white">
+    <div className="ad-app">
+      <aside className="ad-sidebar hidden lg:flex">
         {sidebarContent}
       </aside>
 
@@ -518,14 +516,14 @@ function AdminDashboardApp() {
       </Drawer>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6">
+        <header className="ad-header">
           <div className="flex items-center gap-3">
             <div className="lg:hidden">
               <IconButton label="Open admin menu" onClick={() => setMobileNavOpen(true)}>
                 <Menu className="h-4 w-4" />
               </IconButton>
             </div>
-            <h1 className="text-lg font-bold text-[#0F172A]">{activeNavLabel}</h1>
+            <div><p className="ad-eyebrow">ZIPPIT / ADMINISTRATION</p><h1>{activeNavLabel}</h1></div>
           </div>
           <div className="flex items-center gap-2.5">
             <ConnectionIndicator state={streamState} lastSyncedAt={lastSyncedAt} />
@@ -541,54 +539,68 @@ function AdminDashboardApp() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 space-y-5">
+        <main className="ad-main space-y-5">
           {opError && <ErrorState message={opError} onRetry={() => void loadAllDashboardData()} />}
 
+          {tab === "overview" && !analytics && !opError && <Card><p role="status" className="text-sm text-zp-text-secondary">Loading platform records…</p></Card>}
           {/* Analytics Overview */}
           {tab === 'overview' && analytics && (
             <div className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Card>
-                  <p className="text-xs font-semibold text-[#475569]">Gross Merchandise Volume</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#0F172A]">
+              <div className="ad-overview-title"><div><p className="ad-eyebrow">MARKETPLACE OVERVIEW</p><h2>Commerce performance</h2><p>Recorded transactions, partner operations and approvals.</p></div><span className="ad-demo">Simulated payments</span></div>
+              <div className="ad-kpis">
+                <Card className="ad-kpi">
+                  <span className="ad-kpi-icon"><BarChart3 size={19} aria-hidden="true" /></span>
+                  <p className="text-xs font-semibold text-zp-text-secondary">Gross Merchandise Volume</p>
+                  <p className="mt-1 text-2xl font-extrabold text-zp-text">
                     {formatInr(analytics.summary.totalGrossMerchandisePaise)}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#475569]">
+                  <p className="mt-1 text-[11px] text-zp-text-secondary">
                     {analytics.summary.succeededCount} succeeded / {analytics.summary.totalTransactions} transactions
                   </p>
                 </Card>
-                <Card>
-                  <p className="text-xs font-semibold text-[#475569]">Platform Gross Revenue</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#5B5BD6]">
+                <Card className="ad-kpi ad-kpi-revenue">
+                  <span className="ad-kpi-icon"><Wallet size={19} aria-hidden="true" /></span>
+                  <p className="text-xs font-semibold text-zp-text-secondary">Platform Gross Revenue</p>
+                  <p className="mt-1 text-2xl font-extrabold text-zp-primary">
                     {formatInr(analytics.summary.totalPlatformGrossRevenuePaise)}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#475569]">
+                  <p className="mt-1 text-[11px] text-zp-text-secondary">
                     Commission + platform fees (net of waivers)
                   </p>
                 </Card>
-                <Card>
-                  <p className="text-xs font-semibold text-[#475569]">Store Net Settlements</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#166534]">
+                <Card className="ad-kpi">
+                  <span className="ad-kpi-icon"><Store size={19} aria-hidden="true" /></span>
+                  <p className="text-xs font-semibold text-zp-text-secondary">Store Net Settlements</p>
+                  <p className="mt-1 text-2xl font-extrabold text-zp-success-text">
                     {formatInr(analytics.summary.totalStoreNetSettlementPaise)}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#475569]">
+                  <p className="mt-1 text-[11px] text-zp-text-secondary">
                     {analytics.settlements.length} settled store payouts
                   </p>
                 </Card>
-                <Card>
-                  <p className="text-xs font-semibold text-[#475569]">Pending Approvals</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#0F172A]">
+                <Card className="ad-kpi">
+                  <span className="ad-kpi-icon"><ClipboardList size={19} aria-hidden="true" /></span>
+                  <p className="text-xs font-semibold text-zp-text-secondary">Pending Approvals</p>
+                  <p className="mt-1 text-2xl font-extrabold text-zp-text">
                     {partners.filter((p) => p.approvalStatus === 'PENDING_APPROVAL').length +
                       stores.filter((s) => s.approvalStatus === 'PENDING_APPROVAL').length}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#475569]">
+                  <p className="mt-1 text-[11px] text-zp-text-secondary">
                     Delivery Partner Payouts: {formatInr(analytics.summary.totalPartnerCompensationPaise)}
                   </p>
                 </Card>
               </div>
 
+              <div className="ad-operational-grid">
+                <Card className="space-y-4"><div className="ad-section-heading"><div><h2>Partner operations</h2><p>Current records returned by the API</p></div></div>
+                  {([{ id: 'stores', label: 'Approved stores', value: stores.filter(s => s.approvalStatus === 'APPROVED').length, total: stores.length }, { id: 'partners', label: 'Approved delivery partners', value: partners.filter(p => p.approvalStatus === 'APPROVED').length, total: partners.length }] as const).map(row => <div className="ad-operation-row" key={row.id}><div><span>{row.label}</span><strong>{row.value} / {row.total}</strong></div><div className="ad-meter" role="img" aria-label={row.value + ' of ' + row.total + ' approved'}><span style={{ width: (row.total ? row.value / row.total * 100 : 0) + '%' }} /></div><button type="button" onClick={() => { setTab(row.id); setTableSearch(''); setPage(1); }}>Manage <ArrowRight size={14} /></button></div>)}
+                </Card>
+                <Card className="space-y-4"><div className="ad-section-heading"><div><h2>Payment outcomes</h2><p>Simulated transaction summary</p></div></div>
+                  {([{ label: 'Succeeded', value: analytics.summary.succeededCount, tone: 'success' }, { label: 'Failed', value: analytics.summary.failedCount, tone: 'error' }, { label: 'Refunded', value: analytics.summary.refundedCount, tone: 'neutral' }] as const).map(row => <div className="ad-operation-row" key={row.label}><div><span>{row.label}</span><strong>{row.value}</strong></div><div className={'ad-meter ad-meter-' + row.tone} role="img" aria-label={row.value + ' ' + row.label}><span style={{ width: (analytics.summary.totalTransactions ? Math.min(100, row.value / analytics.summary.totalTransactions * 100) : 0) + '%' }} /></div></div>)}
+                </Card>
+              </div>
               <div className="space-y-3">
-                <h2 className="text-sm font-bold text-[#0F172A]">Recent Simulated Payment Transactions</h2>
+                <div className="ad-section-heading"><div><h2>Recent Simulated Payment Transactions</h2><p>Latest records returned by the payment service</p></div></div>
                 <DataTable
                   rows={analytics.transactions.slice(0, 10)}
                   rowKey={(tx) => tx.id}
@@ -625,7 +637,7 @@ function AdminDashboardApp() {
                 emptyTitle="No stores matched"
                 pagination={{ page, pageSize: PAGE_SIZE, total: filteredStores.length, onPageChange: setPage }}
                 columns={[
-                  { key: 'name', header: 'Store Name', render: (s) => <span className="font-bold text-[#0F172A]">{s.name}</span> },
+                  { key: 'name', header: 'Store Name', render: (s) => <span className="font-bold text-zp-text">{s.name}</span> },
                   { key: 'area', header: 'Neighborhood', render: (s) => safeText(s.area) },
                   {
                     key: 'hours',
@@ -767,7 +779,7 @@ function AdminDashboardApp() {
                 columns={[
                   { key: 'order', header: 'Order', render: (c) => c.sortOrder },
                   { key: 'name', header: 'Category', render: (c) => <span className="font-bold">{c.name}</span> },
-                  { key: 'slug', header: 'Slug', render: (c) => <span className="font-mono text-[#475569]">{c.slug}</span> },
+                  { key: 'slug', header: 'Slug', render: (c) => <span className="font-mono text-zp-text-secondary">{c.slug}</span> },
                   { key: 'active', header: 'Status', render: (c) => <StatusBadge status={c.isActive ? 'ACTIVE' : 'OFFLINE'} label={c.isActive ? 'Enabled' : 'Disabled'} /> },
                   {
                     key: 'toggle',
@@ -813,7 +825,7 @@ function AdminDashboardApp() {
                     setOrderStatusFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A]"
+                  className="rounded-lg border border-zp-border bg-white px-3 py-2 text-xs font-semibold text-zp-text"
                 >
                   <option value="">All Statuses</option>
                   <option value="PENDING_STORE_CONFIRMATION">Awaiting Store Confirm</option>
@@ -885,7 +897,7 @@ function AdminDashboardApp() {
                           {u.status === 'SUSPENDED' ? 'Reactivate' : 'Suspend'}
                         </Button>
                       ) : (
-                        <span className="text-[11px] text-[#475569]">Protected</span>
+                        <span className="text-[11px] text-zp-text-secondary">Protected</span>
                       ),
                   },
                 ]}
@@ -918,7 +930,7 @@ function AdminDashboardApp() {
                   }}
                   className="space-y-4"
                 >
-                  <h2 className="text-base font-bold text-[#0F172A]">Platform Fee & Commission Policy</h2>
+                  <h2 className="text-base font-bold text-zp-text">Platform Fee & Commission Policy</h2>
                   <Input
                     label="Standard Delivery Charge (Paise)"
                     hint={`Equivalent: ${formatInr(Number(deliveryFeeInput) || 0)}`}
@@ -962,7 +974,7 @@ function AdminDashboardApp() {
               </Card>
 
               <div className="space-y-3">
-                <h2 className="text-base font-bold text-[#0F172A]">
+                <h2 className="text-base font-bold text-zp-text">
                   Recent Store Settlements ({analytics.settlements.length})
                 </h2>
                 <DataTable
@@ -980,20 +992,20 @@ function AdminDashboardApp() {
           {tab === 'support' && (
             <div className="grid gap-6 lg:grid-cols-2">
               <Card className="space-y-3">
-                <h2 className="text-sm font-bold text-[#0F172A]">Order Disputes ({disputes.length})</h2>
+                <h2 className="text-sm font-bold text-zp-text">Order Disputes ({disputes.length})</h2>
                 {disputes.length === 0 ? (
                   <EmptyState title="No disputes open" />
                 ) : (
                   <div className="space-y-2.5">
                     {disputes.map((d) => (
-                      <div key={d.id} className="rounded-xl border border-[#E2E8F0] p-3 text-xs space-y-2">
+                      <div key={d.id} className="rounded-xl border border-zp-border p-3 text-xs space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[#0F172A]">
+                          <span className="font-bold text-zp-text">
                             {d.disputeNumber} ({d.category})
                           </span>
                           <StatusBadge status={d.status} />
                         </div>
-                        <p className="text-[#475569]">Requested Refund: {formatInr(d.requestedRefundPaise)}</p>
+                        <p className="text-zp-text-secondary">Requested Refund: {formatInr(d.requestedRefundPaise)}</p>
                         {(d.status === 'OPEN' || d.status === 'UNDER_REVIEW') && (
                           <div className="flex gap-2">
                             <Button
@@ -1029,15 +1041,15 @@ function AdminDashboardApp() {
               </Card>
 
               <Card className="space-y-3">
-                <h2 className="text-sm font-bold text-[#0F172A]">Support Tickets ({tickets.length})</h2>
+                <h2 className="text-sm font-bold text-zp-text">Support Tickets ({tickets.length})</h2>
                 {tickets.length === 0 ? (
                   <EmptyState title="No open support tickets" />
                 ) : (
                   <div className="space-y-2.5">
                     {tickets.map((t) => (
-                      <div key={t.id} className="rounded-xl border border-[#E2E8F0] p-3 text-xs space-y-2">
+                      <div key={t.id} className="rounded-xl border border-zp-border p-3 text-xs space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[#0F172A]">
+                          <span className="font-bold text-zp-text">
                             {t.ticketNumber}: {t.subject}
                           </span>
                           <StatusBadge status={t.status === 'OPEN' ? 'OPEN_TICKET' : t.status} />
